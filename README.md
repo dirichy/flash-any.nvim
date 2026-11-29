@@ -282,7 +282,7 @@ Failed builds retain the old output, and existing searches continue using their
 snapshot.
 
 Missing dictionaries are built asynchronously in a headless Neovim process, keeping the
-editor responsive. Setup and `:FlashAnyBuildTable` notify when construction starts.
+editor responsive. Setup and `:FlashAnyBuildTable` notify when construction starts and send an INFO notification on success.
 Searches during construction use the previous dictionary,
 or literal matching if none exists, and notify once per search. Each query keeps one
 immutable dictionary snapshot across all batches and Enter. After a successful build,

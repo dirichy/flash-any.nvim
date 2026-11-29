@@ -72,6 +72,12 @@ assert(notifications[2][1]:find("literal matching only", 1, true))
 assert(vim.wait(10000, function()
 	return active == 0
 end))
+assert(
+	#notifications == 3
+		and notifications[3][1] == "flash-any: dictionary build completed"
+		and notifications[3][2] == vim.log.levels.INFO,
+	"successful construction must notify once after loading the dictionary"
+)
 assert(#first(0, state, range) == 0, "unchanged query must retain its literal snapshot")
 assert(#first(0, { pattern = state.pattern }, range) == 1, "a new search must use the completed dictionary")
 query = "xx"

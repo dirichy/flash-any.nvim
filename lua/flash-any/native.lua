@@ -156,6 +156,9 @@ function M.load(path, sources, ready, force)
 					for _, callback in ipairs(callbacks) do
 						callback(not err and engine or nil, err)
 					end
+					if not err then
+						vim.notify("flash-any: dictionary build completed", vim.log.levels.INFO)
+					end
 				end
 			)
 			if not ok then
