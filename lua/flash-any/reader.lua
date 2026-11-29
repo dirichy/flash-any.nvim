@@ -245,9 +245,9 @@ function M.read(path, opts)
 				in_data
 				and not line:match("^%s*$")
 				and (
-					format == "fcitx"
+					(format ~= "rime" and format ~= "ibus")
+					or (format == "rime" and not line:match("^%s*#"))
 					or (format == "ibus" and not line:match("^%s*###"))
-					or (format ~= "ibus" and not line:match("^%s*#"))
 				)
 			then
 				local fields, literal

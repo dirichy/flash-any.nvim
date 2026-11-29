@@ -52,7 +52,8 @@ require("flash-any").setup({
 文<TAB>w,en<TAB>5
 ```
 
-权重列不参与匹配，不要求排序。支持空行、UTF-8 BOM、CRLF；普通表和 Rime 跳过 `#` 注释。
+权重列不参与匹配，不要求排序。支持空行、UTF-8 BOM、CRLF。普通 TSV、CSV、空白表不支持注释，
+`#`、`#️⃣` 和以 `#` 开头的词条均作为数据读取；Rime 仍跳过行首（允许前导空白）的 `#` 注释。
 Fcitx 数据段的 `#` / `;` 是普通编码，IBus 只跳过 `###` 注释。CSV 中的逗号码要按 CSV 规则加引号，例如 `"文","w,en"`。
 普通空白表不能表达字段内部空白；编码首尾空白会去除，可用 append_space_below
 构建时补空格。默认 UTF-8，其他编码可指定 `encoding = "gb18030"` 或 `"utf-16le"`，先解码再分行。
@@ -74,7 +75,9 @@ containing commas must be quoted. No sorting or Lua companion is required.
 Compiled inline codes must be nonempty ASCII; Unicode group names become numeric
 references. Codes, group names, optional suffixes and group spellings must exclude NUL.
 
-The reader handles BOM, CRLF and blank lines. Ordinary tables/Rime skip # comments;
+The reader handles BOM, CRLF and blank lines. Plain TSV, CSV and whitespace-separated
+tables do not support comments: #, #️⃣ and text starting with # are data.
+Rime skips lines starting with #, allowing leading whitespace.
 Fcitx data preserves # and ; codes, while IBus skips only ### comments. Fcitx supports
 English/Chinese section names, quoted values and escapes; prompt/construction rows
 and the unencoded Phrase section are excluded. Use header=true for CSV headings.

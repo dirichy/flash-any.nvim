@@ -22,9 +22,25 @@ local function write(name, text)
 	handle:close()
 	return path
 end
-local comma = write("comma.tsv", "\239\187\191# comment\r\n中\tab,cd\t100\r\n中\t,\t10\r\n中\tab,cd\r\n\r\n")
+local comma = write("comma.tsv", "\239\187\191\r\n中\tab,cd\t100\r\n中\t,\t10\r\n中\tab,cd\r\n\r\n")
 assert(vim.deep_equal(build.read(comma), { ["中"] = { ",", "ab,cd" } }))
 assert(vim.deep_equal(tables.from_file(comma)["中"], { ",", "ab,cd" }))
+local hashes = { ["#"] = { "hash" }, ["#️⃣"] = { "keycap" }, ["#词"] = { "phrase" } }
+for _, format in ipairs({ "auto", "tsv", "tab", "csv", "space" }) do
+	local separator = format == "csv" and "," or format == "space" and " " or "\t"
+	local path = write(
+		"hash-" .. format .. ".txt",
+		"#" .. separator .. "hash\n#️⃣" .. separator .. "keycap\n#词" .. separator .. "phrase\n"
+	)
+	assert(vim.deep_equal(build.read(path, { format = format }), hashes), format .. " must preserve hash entries")
+end
+local reversed_hash = write("hash-reversed.tsv", "#\t井\n")
+assert(build.read(reversed_hash, { columns = { "code", "text" } })["井"][1] == "#")
+assert(not pcall(build.read, write("comment.tsv", "# comment\n"), { format = "tsv" }))
+local rime_hash = write("hash.dict.yaml", "---\nname: hash\n...\n# comment\n  # comment\n中\tzhong\n")
+for _, format in ipairs({ "auto", "rime" }) do
+	assert(vim.deep_equal(build.read(rime_hash, { format = format }), { ["中"] = { "zhong" } }))
+end
 local csv = write("table.csv", '"中","a,b",100\n"中","a""b",1\n')
 assert(vim.deep_equal(build.read(csv)["中"], { 'a"b', "a,b" }))
 assert(not pcall(build.read, write("bad.csv", '"中","unterminated\n'), { format = "csv" }))

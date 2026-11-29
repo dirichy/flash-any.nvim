@@ -94,7 +94,9 @@ for _, phase in ipairs({ "first", "cached", "updated" }) do
 		local path = plugin_root .. "/lua/flash-any/native.lua"
 		local content = vim.fn.readfile(path)
 		for i, line in ipairs(content) do
-			content[i] = line:gsub("local CACHE_VERSION = 2", "local CACHE_VERSION = 3")
+			content[i] = line:gsub("local CACHE_VERSION = (%d+)", function(version)
+				return "local CACHE_VERSION = " .. (tonumber(version) + 1)
+			end)
 		end
 		assert(vim.fn.writefile(content, path) == 0)
 	end
