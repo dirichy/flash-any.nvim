@@ -15,9 +15,6 @@ Built on [flash.nvim](https://github.com/folke/flash.nvim), with runtime matchin
 The demo starts with `s` label jumps for Chinese, Korean and icons, then `fz` and repeated `f` jumps,
 `dr` remote deletion, and incremental mixed search beyond the screen. Continue typing to skip near matches.
 
-Rare ideographs, kana, Hangul, Latin variants and icons can share one screen and one search.
-Supports million-entry dictionaries. [All-source demo](demos/README.md#满屏多-source--all-source-wall).
-
 ## Installation and setup
 
 Requires Neovim **0.11+**, flash.nvim, and a C compiler (GCC or Clang).
@@ -392,6 +389,15 @@ phrase keys and reports their count; they can be compiled directly without filte
 Codes cannot contain tabs or
 newlines or NUL; supplementary direct Lua tables allow other non-NUL ASCII bytes.
 Matching text or queries containing NUL has undefined behavior.
+
+## A screen full of sources
+
+Rare ideographs, Japanese, Hangul, Latin variants and icons share one screen and one search.
+Supports million-entry dictionaries. Click the preview to watch the video.
+
+[![Watch the all-source demo (MP4)](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.png)](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.mp4)
+
+[Watch the all-source demo (MP4)](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.mp4)
 
 ## Development and measurement
 

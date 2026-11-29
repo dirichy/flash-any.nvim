@@ -350,7 +350,7 @@ FLASH_ANY_SOURCE_PATH="$HOME" sh demos/record.sh mixed-any
 每格均用实际 C 引擎验证编码可匹配，再选五个 source 的查询，通过真实输入与 Enter 连续跳转。
 验证报告保留全部 570 格的文字、编码、source 和字体，及五次实际跳转与中间查询。
 录制产物为 `mixed-any.gif / .mp4 / .png`，加入 `demos/output/README.local.md` 本地预览；
-CI 录制并发布同名媒体。首次发布前，README 先链接本说明，避免使用尚不存在的 Release 附件。
+CI 录制并发布同名媒体；README 后部使用固定 Release 封面链接到 MP4 视频。
 
 配文“支持百万级大词典”描述核心容量：已有 1,870,585 个去重 key 的完整构建及扫描验证。
 该规模控制组使用统一测试编码；保留真实显式编码的子集为 888,841 个 key。
