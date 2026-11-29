@@ -70,12 +70,15 @@ flash-any-mycodes.nvim/
 
 ```lua
 -- lua/flash-any/sources/mycodes.lua
-return function()
-  return {
-    codetable = "mycodes",
-    matcher = "full_code",
-  }
-end, 1
+return {
+  version = 1,
+  build = function()
+    return {
+      codetable = "mycodes",
+      matcher = "full_code",
+    }
+  end,
+}
 ```
 
 把完整 UTF-8 码表放到 `lua/flash-any/tables/mycodes.tsv`，每行是文字、**真正的 Tab**、编码。
@@ -99,10 +102,11 @@ end, 1
 修改工厂或码表后，**重启 Neovim** 再运行第一步的验证；setup 在每个会话只能成功调用一次；数据修改可用 rebuild()，模块修改需重启。
 `:checkhealth flash-any` 可检查环境；缓存及显式 binary 的重建规则见[参考](sources.md)。
 
-模块可返回 `工厂函数, 版本号`，如上例的 `end, 1`。版本号可为有限数字或非空字符串，
-省略时为 `0`，兼容旧的只返回函数的模块。更新码表、转换规则或其他构建依赖后，
-必须修改版本号；不再自动遍历包内文件来发现更新。模块顶层只声明函数和版本，
-重读取和转换放进工厂函数内。手动修改后可更新版本并重启，或调用
+模块返回包含 `build` 函数和可选 `version` 的表，使用普通 `require` 加载。
+`version` 可为有限数字或非空字符串，省略时按 `0` 处理。也可直接返回工厂函数，
+其版本按 `0` 处理；需要声明版本时使用上面的单表接口，模块的第二返回值不作为版本读取。
+更新码表、转换规则或其他构建依赖后，必须修改版本号；不再自动遍历包内文件来发现更新。
+模块顶层只声明函数和版本，重读取和转换放进 `build(opts)` 内，缓存命中时不会调用它。手动修改后可更新版本并重启，或调用
 `require("flash-any").rebuild()` 异步强制重建setup 中配置的 sources。
 
 ## 3. 现有码表、converter 和 groups
@@ -110,13 +114,16 @@ end, 1
 如果已有受支持的文件，可由工厂返回 `file`，不用为安装者重复导出一份格式：
 
 ```lua
-return function()
-  return {
-    file = assert(vim.api.nvim_get_runtime_file("lua/flash-any/tables/mycodes.tsv", false)[1]),
-    format = "tsv",
-    matcher = "full_code",
-  }
-end
+return {
+  version = 1,
+  build = function()
+    return {
+      file = assert(vim.api.nvim_get_runtime_file("lua/flash-any/tables/mycodes.tsv", false)[1]),
+      format = "tsv",
+      matcher = "full_code",
+    }
+  end,
+}
 ```
 
 工厂中的文件路径用 `nvim_get_runtime_file` 定位，不能依赖 shell 当前目录或作者的绝对路径。
@@ -210,7 +217,7 @@ return {
 -- demo.lua: reuse the source factory
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
 vim.opt.runtimepath:append(root)
-local source = require("flash-any.sources.mycodes")()
+local source = require("flash-any.sources.mycodes").build({})
 return vim.tbl_extend("force", source, {
   file = source.file or "lua/flash-any/tables/mycodes.tsv",
   text_name = "Chinese",

@@ -1,3 +1,6 @@
-return function()
-	return { codetable = "latin", matcher = "letter" }
-end, 1
+return {
+	version = 1,
+	build = function()
+		return { codetable = "latin", matcher = "letter" }
+	end,
+}

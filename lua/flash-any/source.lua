@@ -27,8 +27,8 @@ function M.load(name, opts)
 	if not opts and cache[name] then
 		return cache[name]
 	end
-	local factory = require("flash-any.factory").load(name)
-	local source = factory(opts or {})
+	local module = require("flash-any.factory").load(name)
+	local source = module.build(opts or {})
 	assert(type(source) == "table", "source factory must return a table: " .. name)
 	if opts and opts.groups ~= nil then
 		source.groups = opts.groups

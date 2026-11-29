@@ -139,14 +139,17 @@ selection=false 关闭。要求 full_code，不能和 converter、append_space_b
 显式数值 0 仍参与排序。标点条目省略 weight 即可。
 
 ```lua
-return function()
-  return {
-    file = assert(vim.api.nvim_get_runtime_file("lua/flash-any/tables/example.tsv", false)[1]),
-    format = "tsv",
-    columns = { "text", "code", "weight" },
-    selection = { keys = { " ", ";" } },
-  }
-end
+return {
+  version = 1,
+  build = function()
+    return {
+      file = assert(vim.api.nvim_get_runtime_file("lua/flash-any/tables/example.tsv", false)[1]),
+      format = "tsv",
+      columns = { "text", "code", "weight" },
+      selection = { keys = { " ", ";" } },
+    }
+  end,
+}
 ```
 
 用户可覆盖 file、selection.keys 或设 selection=false；selection={} 保留工厂默认键。
@@ -299,23 +302,32 @@ The core ships whole-grapheme Unicode literal and optional latin matching. Insta
 在 runtimepath 中提供 `lua/flash-any/sources/japan.lua`：
 
 ```lua
-return function(opts)
-  return {
-    data = { ["あ"] = { "a" }, ["い"] = { "i" } },
-    matcher = "full_code",
-    fallback = false,
-  }
-end, 1
+return {
+  version = 1,
+  build = function(opts)
+    return {
+      data = { ["あ"] = { "a" }, ["い"] = { "i" } },
+      matcher = "full_code",
+      fallback = false,
+    }
+  end,
+}
 ```
 
-模块返回 `工厂函数, 版本号`；版本号可为有限数字或非空字符串，省略时为 `0`，
-兼容旧的只返回函数的模块。作者修改码表、转换或其他构建依赖时，须更新版本号；
+模块返回 `{ version = 1, build = function(opts) ... end }`，通过普通 `require` 加载。
+`build` 必须是函数；`version` 可为有限数字或非空字符串，省略时按 `0` 处理。
+也兼容直接返回工厂函数的模块，其版本按 `0` 处理，`require` 仍返回原函数。
+需要声明版本时使用单表接口，模块的第二返回值不作为版本读取。
+作者修改码表、转换或其他构建依赖时，须更新版本号；
 不再遍历包内文件。模块声明会在检查缓存时加载一次，但不调用工厂；不要在模块顶层
 做重读取、转换或副作用。工厂仍只在构建时调用。版本和模块按进程缓存，更新后重启
 Neovim；手动修改数据后也可调用 `require("flash-any").rebuild()` 强制重建。
 
-Modules return `factory, version`; versions are finite numbers or nonempty strings.
-Omitted versions default to `0`, preserving old factory-only modules. Bump the version
+Modules return `{ version = 1, build = function(opts) ... end }`, loaded with ordinary
+`require`. `build` must be a function; `version` is a finite number or nonempty string,
+defaulting to `0` when omitted. Modules may also return a factory function directly;
+its version is treated as `0`, and `require` keeps returning that function. Use the table
+interface to declare a version; the module's second return value is not read as a version. Bump the version
 when dictionaries, conversions or other build dependencies change; package files are
 no longer scanned. Cache checks load the module declaration once without invoking the
 factory. Keep heavy I/O, conversion and side effects inside the factory, which runs only

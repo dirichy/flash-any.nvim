@@ -76,12 +76,15 @@ value and configured source name consistent:
 
 ```lua
 -- lua/flash-any/sources/mycodes.lua
-return function()
-  return {
-    codetable = "mycodes",
-    matcher = "full_code",
-  }
-end, 1
+return {
+  version = 1,
+  build = function()
+    return {
+      codetable = "mycodes",
+      matcher = "full_code",
+    }
+  end,
+}
 ```
 
 Place the complete UTF-8 table in lua/flash-any/tables/mycodes.tsv. Each row contains
@@ -107,11 +110,14 @@ READMEs and demo. **Restart Neovim** after factory/table changes; setup succeeds
 also reloads Lua modules. Use `:checkhealth flash-any` for environment
 checks and the [reference](sources.md) for caches and explicit binary rebuilding.
 
-Modules may return `factory, version`, as in `end, 1` above. Versions are finite numbers
-or nonempty strings; omission means `0`, preserving old factory-only modules. Bump the
-version whenever dictionaries, conversions or other build dependencies change. Package
-files are no longer scanned for updates. Keep module-level code limited to declarations;
-perform data loading and conversion inside the factory. After manual edits, bump the
+Modules return a table containing a `build` function and optional `version`, loaded
+with ordinary `require`. Versions are finite numbers or nonempty strings; omission
+means `0`. Modules may also return a factory function directly, treated as version `0`.
+Use the table interface to declare a version; the module's second return value is not read
+as a version. Bump the version whenever
+dictionaries, conversions or other build dependencies change. Package files are no longer
+scanned for updates. Keep module-level code limited to declarations; perform data loading
+and conversion inside `build(opts)`, which is not called on cache hits. After manual edits, bump the
 version and restart, or call `require("flash-any").rebuild()` to rebuild
 setup's sources asynchronously.
 
@@ -121,13 +127,16 @@ A factory can return file for an existing supported dictionary instead of export
 another format during installation:
 
 ```lua
-return function()
-  return {
-    file = assert(vim.api.nvim_get_runtime_file("lua/flash-any/tables/mycodes.tsv", false)[1]),
-    format = "tsv",
-    matcher = "full_code",
-  }
-end
+return {
+  version = 1,
+  build = function()
+    return {
+      file = assert(vim.api.nvim_get_runtime_file("lua/flash-any/tables/mycodes.tsv", false)[1]),
+      format = "tsv",
+      matcher = "full_code",
+    }
+  end,
+}
 ```
 
 Locate factory-owned files through nvim_get_runtime_file, independently of the
@@ -235,7 +244,7 @@ to reuse the real factory, rather than maintaining demo-only conversion rules:
 -- demo.lua: reuse the source factory
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
 vim.opt.runtimepath:append(root)
-local source = require("flash-any.sources.mycodes")()
+local source = require("flash-any.sources.mycodes").build({})
 return vim.tbl_extend("force", source, {
   file = source.file or "lua/flash-any/tables/mycodes.tsv",
   text_name = "Chinese",

@@ -73,14 +73,17 @@ assert(#book:new_state():scan(0,0,1,1,1,{"中文 with flash"},"zhongwen with fla
 	write(
 		source .. "/lua/flash-any/sources/mycodes.lua",
 		[[
-return function()
-  return {
-    file=assert(vim.api.nvim_get_runtime_file("lua/flash-any/tables/mycodes.tsv", false)[1]),
-    converter=assert(vim.api.nvim_get_runtime_file("lua/flash-any/converter.lua", false)[1]),
-    groups={["中"]={"zhong","zong"},["文"]={"wen"},["重"]={"chong"}},
-    matcher="full_code",
-  }
-end
+return {
+  version = 1,
+  build = function()
+    return {
+      file=assert(vim.api.nvim_get_runtime_file("lua/flash-any/tables/mycodes.tsv", false)[1]),
+      converter=assert(vim.api.nvim_get_runtime_file("lua/flash-any/converter.lua", false)[1]),
+      groups={["中"]={"zhong","zong"},["文"]={"wen"},["重"]={"chong"}},
+      matcher="full_code",
+    }
+  end,
+}
 ]]
 	)
 	write(

@@ -112,9 +112,11 @@ assert(not pcall(build.read, legacy, { weights = true }))
 assert(not pcall(build.read, legacy, { columns = { "text", "code", "weight", "order" } }))
 -- A source factory only declares its weighted file and default keys.
 package.preload["flash-any.sources.weighted_fixture"] = function()
-	return function()
-		return { file = file, selection = { keys = { " ", ";" } } }
-	end
+	return {
+		build = function()
+			return { file = file, selection = { keys = { " ", ";" } } }
+		end,
+	}
 end
 local function named(opts)
 	local spec = vim.tbl_extend("force", { name = "weighted_fixture" }, opts or {})

@@ -177,9 +177,10 @@ retain that fallback. Build helpers remain synchronous for exports. Cache finger
 and opening/validating the finished binary still run on the main thread.
 用户 sources 显式声明的外部词典、Rime 导入、lua/tsv 及 converter 按绝对路径、
 大小和 mtime（秒/纳秒）生成缓存键。保留大小/mtime 的编辑无法检测。
-`factory.lua` 统一用 loadfile（或 package.preload）读取模块的工厂和可选版本，
-在进程内缓存，并将工厂放入 package.loaded，保留普通 require 取得函数的用法。
-require 本身丢弃模块的第二返回值，因此核心不能用它读取版本。缺省版本为 0，
+source 模块返回包含 `build` 函数和可选 `version` 的表；`factory.lua` 用普通
+`require` 加载并校验，模块缓存由 Lua 的 package.loaded 管理，不另设缓存或直接执行文件。
+直接返回函数的模块在加载边界包装为 build 字段，不改写 package.loaded，版本按 0 处理。
+缓存检查只读取 version，构建时才调用 build(opts)。缺省版本按 0 处理，
 允许有限数字及非空字符串；只读取配置中的 source，不遍历其他包或跟踪隐式依赖。
 作者更新构建依赖时负责改版本，source 模块更新后需重启。核心 Lua 构建规则变化且
 不改变原生格式时，推进 native.lua 的 CACHE_VERSION。
@@ -191,10 +192,13 @@ require 本身丢弃模块的第二返回值，因此核心不能用它读取版
 The unified builder uses committed Unicode headers and bundled public Lua/C headers.
 No local LuaJIT development package is needed. clangd uses compile_flags.txt.
 The dictionary loader owns cache paths. Explicit file inputs retain metadata/Rime-import
-checks; named sources use the factory module's second return value, defaulting to zero.
-`factory.lua` loads declarations once per process and preserves both return values,
-while package.loaded exposes the factory to ordinary require callers. Factories are
-invoked only while compiling. No package-wide file scanning or dependency manifest is
+checks; named sources use the module table's optional `version`, defaulting to zero.
+Source modules return a table containing `build` and optional `version`. `factory.lua`
+loads and validates it with ordinary `require`; Lua's package.loaded owns module caching,
+without a separate cache or direct file execution. Function-only modules are wrapped as
+a build field at the loading boundary, without rewriting package.loaded, and use version
+zero. Cache checks read only the version;
+`build(opts)` runs only while compiling. No package-wide file scanning or dependency manifest is
 used. Authors bump source versions for dependency changes; restart after module updates.
 Core Lua compilation changes bump CACHE_VERSION if the native wire version stays fixed.
 `rebuild()` forces an asynchronous rebuild from setup's sources. Each book owns

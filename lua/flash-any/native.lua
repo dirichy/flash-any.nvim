@@ -87,8 +87,8 @@ function M.load(path, sources, ready, force)
 			local name = type(source) == "string" and source or type(source) == "table" and source.name
 			if name then
 				assert(type(name) == "string", "source name must be a string")
-				local _, version = require("flash-any.factory").load(name)
-				inputs[#inputs + 1] = vim.inspect({ name, version })
+				local source_module = require("flash-any.factory").load(name)
+				inputs[#inputs + 1] = vim.inspect({ name, source_module.version or 0 })
 			end
 			if type(source) == "table" then
 				---@cast source FlashAnySourceConfig

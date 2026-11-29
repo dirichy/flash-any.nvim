@@ -4,12 +4,12 @@ vim.opt.runtimepath:prepend(vim.uv.cwd())
 local root = vim.fn.tempname()
 vim.fn.mkdir(root .. "/lua/flash-any/sources", "p")
 vim.fn.writefile({
-	"return function(opts)",
+	"return {build = function(opts)",
 	"  assert(vim.g.main_process_only == nil)",
 	"  local input = dofile(opts.config)",
 	"  vim.uv.sleep(input.delay or 300)",
 	"  return { data = { ['中'] = { input.code } } }",
-	"end",
+	"end}",
 }, root .. "/lua/flash-any/sources/slow.lua")
 vim.opt.runtimepath:append(root)
 vim.g.main_process_only = true

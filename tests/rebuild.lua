@@ -13,7 +13,9 @@ local root = vim.fn.tempname()
 vim.fn.mkdir(root .. "/lua/flash-any/sources", "p")
 local input = root .. "/dictionary.tsv"
 vim.fn.writefile({
-	("return function() vim.uv.sleep(150); return {file = %q, format = 'tsv'} end, 1"):format(input),
+	("return {version = 1, build = function() vim.uv.sleep(150); return {file = %q, format = 'tsv'} end}"):format(
+		input
+	),
 }, root .. "/lua/flash-any/sources/rebuild.lua")
 vim.opt.runtimepath:append(root)
 vim.env.XDG_CACHE_HOME = root .. "/cache"

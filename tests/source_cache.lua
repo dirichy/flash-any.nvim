@@ -30,16 +30,14 @@ vim.fn.mkdir(root .. "/plugin/lua/flash-any/sources", "p")
 vim.fn.mkdir(root .. "/plugin/lua/flash-any/cached_source", "p")
 local factory = root .. "/plugin/lua/flash-any/sources/cached_source.lua"
 local codes = root .. "/plugin/lua/flash-any/cached_source/codes.lua"
-local function write_factory(version)
-	local suffix = version ~= nil and (", " .. vim.inspect(version)) or ""
-	vim.fn.writefile(
-		{ 'return function() return {data = require("flash-any.cached_source.codes")} end' .. suffix },
-		factory
-	)
+local function write_factory(version, legacy)
+	local suffix = version ~= nil and (", version = " .. vim.inspect(version)) or ""
+	local build = 'function() return {data = require("flash-any.cached_source.codes")} end'
+	vim.fn.writefile({ legacy and ("return " .. build) or ("return {build = " .. build .. suffix .. "}") }, factory)
 	-- Keep metadata constant: only the returned version should select a new cache.
 	assert(vim.uv.fs_utime(factory, 1000000000, 1000000000))
 end
-write_factory()
+write_factory(nil, true)
 vim.fn.writefile({ 'return { ["甲"] = { "a" } }' }, codes)
 local function run(query, cached)
 	local result = vim.system({
@@ -56,6 +54,8 @@ local function run(query, cached)
 end
 run("a")
 run("a", true)
+write_factory()
+run("a", true) -- Function-only and table declarations share the default-zero cache.
 write_factory(0)
 run("a", true) -- Omitted version and explicit zero select the same cache.
 vim.fn.writefile({ 'return { ["甲"] = { "changed" } }' }, codes)
@@ -73,4 +73,4 @@ run("next")
 run("next", true)
 assert(#vim.fn.glob(root .. "/cache/**/flash-any/*.bin", false, true) == 4)
 vim.fn.delete(root, "rf")
-print("source versions, legacy default zero and cache-hit factory isolation tests passed")
+print("source versions, default zero and cache-hit factory isolation tests passed")
