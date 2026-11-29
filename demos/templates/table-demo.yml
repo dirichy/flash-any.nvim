@@ -11,11 +11,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   record:
-    # Follow the latest published core by default. To reproduce a revision,
-    # pin BOTH refs to the same tested commit containing your source's features.
+    # Follow core main for each new run; no core SHA needs manual updates.
     uses: dirichy/flash-any.nvim/.github/workflows/table-demo.yml@main
     with:
       flash-any-ref: main
+      # Record the source commit that triggered this run.
       table-ref: ${{ github.sha }}
       config: demo.lua
 

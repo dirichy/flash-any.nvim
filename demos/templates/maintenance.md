@@ -44,6 +44,15 @@ additional loading code. Verify data provenance and licenses before publication.
 时按教程的完整 demo 示例复用工厂，避免两份配置分叉。
 专有配置留在各 source 工厂；纯码表无需额外加载逻辑。发布前核实数据来源与许可。
 
+Source modules return a table with `version` and `build(opts)`. Bump the version
+when changing shipped tables, converters, groups or other build rules; the core
+uses it for cache invalidation rather than scanning package files. Keep data
+loading inside build and restart Neovim after module updates. For manual data edits,
+`require("flash-any").rebuild()` forces a rebuild from setup's sources.
+source 模块返回包含 version 和 build 函数的表；修改码表、转换、groups 或构建规则时
+同步递增版本号。核心据此更新缓存，不扫描包内文件。读取数据放在 build 内；更新模块后重启
+Neovim，手动改数据可用 `require("flash-any").rebuild()` 强制重建。
+
 ## Configuration documentation / 配置文档
 
 Document every user-facing option: type, default, enum values, practical examples and
@@ -74,12 +83,12 @@ short sample file. Codes come from the table automatically.
 复制上述工作流模板和带注释的 Lua 配置，填写码表路径、熟悉的目标文字、两段旁白；
 工作流用 `config: demo.lua` 指向配置。可用 `sample` 指定简短样本文件，编码自动从码表推导。
 
-The template follows main for both the workflow reference and flash-any-ref. For
-reproducibility, pin both to the same published core commit tested with this source;
+The template follows main for both the workflow reference and flash-any-ref; keep
+these defaults for normal updates. For reproducibility, pin both to the same published core commit tested with this source;
 an arbitrary older SHA can lack required group/converter features. Local core edits
 do not change remote refs. A core push alone does not trigger the source workflow:
 start a new manual run on main after a core update, rather than retrying an old job.
-模板两处引用默认跟随 main；需要复现时同时固定到本 source 已测试、且包含所需功能的
+模板两处引用默认跟随 main，日常更新保持此设置；需要复现时同时固定到本 source 已测试、且包含所需功能的
 已发布核心提交。本地修改不会进入远端版本；仅更新核心不会触发 source 工作流，
 请在 source main 发起一次新运行，不只重跑旧的失败 job。
 

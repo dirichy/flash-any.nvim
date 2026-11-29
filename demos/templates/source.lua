@@ -2,6 +2,7 @@
 -- 复制到 lua/flash-any/sources/SOURCE.lua，将 SOURCE 换成 source 名称。
 -- Complete data belongs in lua/flash-any/tables/SOURCE.tsv (text<Tab>code).
 -- 完整码表放在同名 TSV 中，每行一段文字和一个编码，多编码重复写行。
+-- Bump version when changing data or build rules / 修改数据或构建规则时递增版本号。
 return {
 	version = 1,
 	build = function()
