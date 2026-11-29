@@ -353,9 +353,9 @@ utf-8。TSV 每行一对文本和编码，多个编码分行重复写入；逗�
 ## 满屏多 source
 
 生僻汉字、日文、韩文、拉丁变体和图标，混在同一屏用各自编码搜索。
-支持百万级大词典。点击预览图观看视频。
+支持百万级大词典。
 
-[![观看满屏混排演示（MP4）](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.png)](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.mp4)
+![满屏混排演示](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.gif)
 
 [观看满屏混排演示（MP4）](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.mp4)
 

@@ -393,9 +393,9 @@ Matching text or queries containing NUL has undefined behavior.
 ## A screen full of sources
 
 Rare ideographs, Japanese, Hangul, Latin variants and icons share one screen and one search.
-Supports million-entry dictionaries. Click the preview to watch the video.
+Supports million-entry dictionaries.
 
-[![Watch the all-source demo (MP4)](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.png)](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.mp4)
+![All-source demo](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.gif)
 
 [Watch the all-source demo (MP4)](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.mp4)
 
