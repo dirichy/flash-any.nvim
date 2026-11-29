@@ -45,6 +45,7 @@ A lazy.nvim configuration for the demo sources, including `f/F/t/T`:
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
+  build = "lua/flash-any/compiler.lua",
   lazy = false,
   dependencies = {
     "folke/flash.nvim",
@@ -73,6 +74,9 @@ A lazy.nvim configuration for the demo sources, including `f/F/t/T`:
   },
 }
 ```
+
+`build` compiles the C module during installation and updates in the current Neovim.
+It is optional: without it, setup compiles the module automatically when needed.
 
 Keep only the external sources you need, removing both their dependency and source
 name. Tiger users can add dirichy/flash-any-tiger.nvim and select tiger instead of

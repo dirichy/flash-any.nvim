@@ -44,6 +44,7 @@ setup は C モジュールが未ビルド、古い、またはロードでき�
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
+  build = "lua/flash-any/compiler.lua",
   lazy = false,
   dependencies = {
     "folke/flash.nvim",
@@ -75,6 +76,9 @@ setup は C モジュールが未ビルド、古い、またはロードでき�
 
 不要な source は依存プラグインと sources の両方から外してください。
 日本語だけなら latin と japanese を残せます。内蔵 latin に追加プラグインは不要です。
+`build` はインストール・更新時に現在の Neovim で C モジュールを構築します。
+省略した場合も setup が必要に応じて自動構築します。
+
 アイコンの表示には端末で Nerd Font を使ってください。
 
 ほかのプラグインマネージャーでもビルドフックは不要です。依存をロードしてから設定します。

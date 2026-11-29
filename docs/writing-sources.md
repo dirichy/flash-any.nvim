@@ -166,6 +166,7 @@ During development, lazy.nvim can load a local source:
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
+  build = "lua/flash-any/compiler.lua",
   dependencies = {
     "folke/flash.nvim",
     { dir = "/absolute/path/to/flash-any-mycodes.nvim" },
@@ -180,7 +181,9 @@ During development, lazy.nvim can load a local source:
 Load the source before core setup. When testing unpublished core features, also use
 the corresponding local core checkout; remote main does not contain unpushed edits.
 Public installation examples use the real `"OWNER/flash-any-mycodes.nvim"` dependency.
-**Do not leave the author's dir, HOME or .dev paths in public READMEs.** The core compiles its C module automatically; neither package needs an installation build hook.
+**Do not leave the author's dir, HOME or .dev paths in public READMEs.** The example uses an optional Lua build hook to compile the core during installation
+and updates. Without the hook, setup compiles automatically when needed. The source
+package needs no installation build.
 
 ## 5. Complete READMEs, licenses and ignore rules
 

@@ -147,6 +147,7 @@ Rime、CSV、Fcitx、IBus、编码和权重等选项见[文件接入](sources.md
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
+  build = "lua/flash-any/compiler.lua",
   dependencies = {
     "folke/flash.nvim",
     { dir = "/absolute/path/to/flash-any-mycodes.nvim" },
@@ -161,7 +162,8 @@ Rime、CSV、Fcitx、IBus、编码和权重等选项见[文件接入](sources.md
 source 必须在核心 setup 前加载。测试未发布的核心功能时，核心也应使用对应本地 checkout，
 而不是以为远端 `main` 已经包含工作区修改。第三方安装者的配置则使用真实的
 `"OWNER/flash-any-mycodes.nvim"` 依赖；**公开 README 不能保留作者的 dir、HOME 或 .dev 路径**。
-核心自动编译 C 模块；核心和 source 都不需要安装构建钩子。
+示例中的 Lua 构建钩子在安装和更新时提前编译核心，可省略；省略时 setup 仍会按需
+自动编译。source 不需要安装构建步骤。
 
 ## 5. 一次补齐 README、许可和忽略规则
 

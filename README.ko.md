@@ -46,6 +46,7 @@ setup은 C 모듈이 없거나 오래되었거나 로드할 수 없으면 컴파
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
+  build = "lua/flash-any/compiler.lua",
   lazy = false,
   dependencies = {
     "folke/flash.nvim",
@@ -78,6 +79,9 @@ setup은 C 모듈이 없거나 오래되었거나 로드할 수 없으면 컴파
 필요 없는 source는 의존성과 sources 목록 양쪽에서 제거하세요. 한국어만 필요하면
 latin과 korean을 남기면 됩니다. Tiger 사용자는 pinyin 대신 tiger를 선택할 수 있습니다.
 내장 latin은 추가 플러그인이 필요하지 않습니다. 아이콘을 표시하려면 터미널에 Nerd Font를 설정하세요.
+
+`build`는 설치·업데이트 시 현재 Neovim에서 C 모듈을 컴파일합니다.
+생략해도 setup이 필요에 따라 자동으로 컴파일합니다.
 
 다른 관리자에서도 빌드 훅 없이 의존성을 로드한 뒤 설정하세요.
 

@@ -43,6 +43,7 @@ Neovim 实例再重试。
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
+  build = "lua/flash-any/compiler.lua",
   lazy = false,
   dependencies = {
     "folke/flash.nvim",
@@ -71,6 +72,9 @@ Neovim 实例再重试。
   },
 }
 ```
+
+`build` 在安装和更新时直接通过当前 Neovim 编译 C 模块。此项可省略，
+省略时 setup 仍会按需自动编译。
 
 按需保留外部 source，同时删去不用的依赖和 source 名称。虎码用户可添加
 `dirichy/flash-any-tiger.nvim` 并把 pinyin 换成 tiger；内置 latin 不需要另装插件。

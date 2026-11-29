@@ -26,6 +26,7 @@
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
+  build = "lua/flash-any/compiler.lua",
   dependencies = { "folke/flash.nvim", "OWNER/TABLE" },
   opts = { sources = { "SOURCE" } },
   keys = {
@@ -33,6 +34,8 @@
   },
 }
 ```
+
+`build` 用于安装和更新时提前编译，可省略；setup 仍会按需自动编译。
 
 ## 使用
 

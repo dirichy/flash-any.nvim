@@ -28,6 +28,7 @@ Requires Neovim 0.11+ and a C compiler. The C module builds automatically. Add t
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
+  build = "lua/flash-any/compiler.lua",
   dependencies = { "folke/flash.nvim", "OWNER/TABLE" },
   opts = { sources = { "SOURCE" } },
   keys = {
@@ -35,6 +36,9 @@ Requires Neovim 0.11+ and a C compiler. The C module builds automatically. Add t
   },
 }
 ```
+
+The optional `build` hook compiles during installation and updates; setup also
+compiles automatically when needed.
 
 ## Use
 
