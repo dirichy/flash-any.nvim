@@ -36,6 +36,7 @@ jobs:
       XDG_STATE_HOME: ${{ github.workspace }}/.demo-deps/state
       XDG_CACHE_HOME: ${{ github.workspace }}/.demo-deps/cache
       TOKYONIGHT_PATH: ${{ github.workspace }}/.demo-deps/tokyonight.nvim
+      FLASH_ZH_PATH: ${{ github.workspace }}/.demo-deps/flash-zh.nvim
       FLASH_NVIM_PATH: ${{ github.workspace }}/.demo-deps/flash.nvim
       FLASH_ANY_SOURCE_PATH: ${{ github.workspace }}/.dev/source-packages
       NVIM_LOG_FILE: ${{ github.workspace }}/.demo-deps/nvim.log
@@ -54,6 +55,9 @@ jobs:
         run: |
           demos/record.sh
           demos/record.sh char
+          for scene in long-any long-zh mixed-any; do
+            demos/record.sh "$scene"
+          done
           TABLE_FILE="$PWD/demos/templates/table.dict.yaml" demos/record.sh table demos/templates/table-demo.lua
       - uses: actions/upload-artifact@v4
         if: always()
@@ -97,10 +101,13 @@ jobs:
               --title 'Demo recordings' --prerelease --latest=false \
               --notes-file "$RUNNER_TEMP/demo-notes.md"
           fi
-          gh release upload demos demos/*.gif demos/*.png demos/*.mp4 \
+          gh release upload demos demos/demo.{gif,png,mp4} demos/char.{gif,png,mp4} \
+            demos/table.{gif,png,mp4} demos/long-{any,zh}.{gif,png,mp4} demos/mixed-any.{gif,png,mp4} \
             demos/verification.json demos/media.json \
             demos/char-verification.json demos/char-media.json \
             demos/table-verification.json demos/table-media.json \
+            demos/long-*-verification.json demos/long-*-media.json \
+            demos/mixed-any-verification.json demos/mixed-any-media.json \
             --clobber --repo "$GITHUB_REPOSITORY"
           gh release edit demos --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/demo-notes.md"
 
@@ -109,7 +116,9 @@ jobs:
           for media in demos/*.gif demos/*.mp4 \
             demos/verification.json demos/media.json \
             demos/char-verification.json demos/char-media.json \
-            demos/table-verification.json demos/table-media.json; do
+            demos/table-verification.json demos/table-media.json \
+            demos/long-*-verification.json demos/long-*-media.json \
+            demos/mixed-any-verification.json demos/mixed-any-media.json; do
             curl --fail --silent --show-error --location --head --retry 3 \
               "https://github.com/$GITHUB_REPOSITORY/releases/download/demos/${media##*/}" >/dev/null
           done

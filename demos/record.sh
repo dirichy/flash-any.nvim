@@ -3,11 +3,17 @@ set -eu
 cd "$(dirname "$0")/.."
 
 scene=${1:-demo}
+comparison=false
 case "$scene" in
   demo) verification=verification.json ;;
   char) verification=char-verification.json ;;
   table) verification=table-verification.json ;;
-  *) printf 'Usage: %s [demo [config.lua]|char|table [config.lua]]\n' "$0" >&2; exit 1 ;;
+  long-any|long-zh|mixed-any)
+    comparison=true
+    verification=$scene-verification.json
+    export COMPARE_SCENE=${scene%-*} COMPARE_PROVIDER=${scene#*-}
+    ;;
+  *) printf 'Usage: %s [demo [config.lua]|char|table [config.lua]|long-any|long-zh|mixed-any]\n' "$0" >&2; exit 1 ;;
 esac
 
 mkdir -p demos/output
@@ -32,6 +38,13 @@ done
 nvim --clean -l lua/flash-any/compiler.lua
 if test "$scene" = char; then
   vhs demos/char.tape
+elif test "$comparison" = true; then
+  if test "$COMPARE_PROVIDER" = zh; then
+    export FLASH_ZH_PATH="${FLASH_ZH_PATH:-$PWD/.dev/flash-zh.nvim}"
+    test -d "$FLASH_ZH_PATH" || { printf 'Missing plugin directory: %s\n' "$FLASH_ZH_PATH" >&2; exit 1; }
+  fi
+  nvim --clean -l demos/prepare-compare.lua
+  vhs "demos/output/$scene.tape"
 else
   if test "$scene" = demo; then
     nvim --clean -l demos/prepare-table.lua "${2:-demos/demo.lua}" demo
@@ -89,8 +102,14 @@ subprocess.run([
 ], check=True)
 # Keep local preview links usable without release assets.
 previews = ['# Local demos', '']
-for name, title in [('demo', 's jumps, f repeats, remote delete and offscreen mixed search'), ('char', 'First-code f jumps'), ('table', 'Third-party code table')]:
+for name, title in [('demo', 's jumps, f repeats, remote delete and offscreen mixed search'), ('char', 'First-code f jumps'), ('table', 'Third-party code table'), ('mixed-any', 'All sources / million-entry dictionary support')]:
     if (output / f'{name}.gif').exists():
         previews.extend([f'## {title}', '', f'![{title}]({name}.gif)', '', f'[MP4]({name}.mp4)', ''])
+comparisons = ['# Performance comparisons', '', '[Method and measurements](../../docs/comparisons.md)', '']
+for name, title in [('long-any', 'Long Flypy input / flash-any'), ('long-zh', 'Long Flypy input / flash-zh')]:
+    if (output / f'{name}.gif').exists():
+        comparisons.extend([f'## {title}', '', f'![{title}]({name}.gif)', '', f'[MP4]({name}.mp4)', ''])
+(output / 'comparisons.local.md').write_text('\n'.join(comparisons))
+previews.extend(['[Performance comparisons](comparisons.local.md)', ''])
 (output / 'README.local.md').write_text('\n'.join(previews))
 PYTHON

@@ -338,3 +338,63 @@ custom sample text. Missing explicit glyphs fail; random ones are skipped. Autom
 samples use single scalars because cmap coverage does not prove ligature/ZWJ shaping.
 The seed, samples and covering fonts are captured in verification JSON; reproducibility
 depends on both the table and installed fonts. Inspect the rendered frames as well.
+
+## 满屏多 source / All-source wall
+
+```sh
+FLASH_ANY_SOURCE_PATH="$HOME" sh demos/record.sh mixed-any
+```
+
+15 行 × 38 格，混排真实 Latin、pinyin、japanese、korean 和 nerdfont source 中的文字与图标。
+固定种子从当前码表抽样，优先选择生僻汉字；字体不覆盖的条目跳过。
+每格均用实际 C 引擎验证编码可匹配，再选五个 source 的查询，通过真实输入与 Enter 连续跳转。
+验证报告保留全部 570 格的文字、编码、source 和字体，及五次实际跳转与中间查询。
+录制产物为 `mixed-any.gif / .mp4 / .png`，加入 `demos/output/README.local.md` 本地预览；
+CI 录制并发布同名媒体。首次发布前，README 先链接本说明，避免使用尚不存在的 Release 附件。
+
+配文“支持百万级大词典”描述核心容量：已有 1,870,585 个去重 key 的完整构建及扫描验证。
+该规模控制组使用统一测试编码；保留真实显式编码的子集为 888,841 个 key。
+本片使用五个实际 source，不将画面的 570 格或当前 source 字典条目数冒称为百万条。
+容量验证与数据口径见[性能记录](../docs/benchmarks.md#v13局部模数与8字节节点--local-moduli-in-eight-byte-units)。
+
+A seeded 15×38 wall mixes Latin variants, rare ideographs, Japanese, Korean and Nerd Font icons
+from the actual source dictionaries. Font coverage and real engine matches are checked for every
+cell. Five native searches demonstrate all sources, with live query and cursor verification.
+“Million-entry dictionary support” describes core capacity: the documented full build and scan
+control contains 1,870,585 keys with synthetic codes; its real-code subset contains 888,841 keys.
+The clip uses real source dictionaries and does not claim that its 570 cells form a million-entry table.
+
+## 性能对照 / Performance comparisons
+
+对照内容集中在[性能对照页面](../docs/comparisons.md)。ASCII 只保留文字测量，不录视频。
+长输入保留独立录像，双方使用相同文本、小鹤双拼与逐键输入：
+
+```sh
+FLASH_ANY_SOURCE_PATH="$HOME" sh demos/record.sh long-any
+sh demos/record.sh long-zh
+```
+
+Flash-zh 默认位于 `.dev/flash-zh.nvim`，可用 `FLASH_ZH_PATH` 指定已有安装。
+使用分散同音字的短句，输入 `uiqnbmdeuirfkduirf` 后 Enter 成功跳转；
+这是专门观察长输入的压力场景，不推断普通短查询的体验。
+
+独立复测先准备字典，再按顺序启动各方案的独立进程（不要同时录制）：
+
+```sh
+FLASH_ANY_SOURCE_PATH="$HOME" COMPARE_SCENE=ascii COMPARE_PROVIDER=any nvim --clean -l demos/prepare-compare.lua
+COMPARE_SCENE=ascii COMPARE_PROVIDER=any nvim --clean -l demos/measure-compare.lua
+COMPARE_SCENE=ascii COMPARE_PROVIDER=flash nvim --clean -l demos/measure-compare.lua
+FLASH_ANY_SOURCE_PATH="$HOME" COMPARE_SCENE=long COMPARE_PROVIDER=any nvim --clean -l demos/prepare-compare.lua
+COMPARE_SCENE=long COMPARE_PROVIDER=any nvim --clean -l demos/measure-compare.lua
+COMPARE_SCENE=long COMPARE_PROVIDER=zh nvim --clean -l demos/measure-compare.lua
+```
+
+固定 80×24 headless 网格，预热一次、七轮取中位数；JSON 记录逐前缀原始样本、版本与窗口尺寸。
+测量 Flash.State.update 墙钟耗时，包括查询转换、匹配、标签及高亮 API 提交，
+排除启动、字典构建、输入队列及终端呈现，不能称为端到端延迟或实测 FPS。
+
+Comparisons live on a separate page. ASCII has text measurements only; long Flypy input has
+optional clips using identical fixtures and real input. Run measurement providers sequentially
+in separate processes. One warmup and seven runs retain per-prefix samples and versions.
+Update timings include matching, labeling and highlight submission, and exclude input queuing
+and terminal presentation. They are neither end-to-end latency nor measured FPS.

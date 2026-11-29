@@ -21,6 +21,11 @@ runs:
         ref: 5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a
         path: .demo-deps/flash.nvim
     - uses: actions/checkout@v4
+      with:
+        repository: rainzm/flash-zh.nvim
+        ref: 5848840b5640e4688ac77aaf1d9dc71b68071f72
+        path: .demo-deps/flash-zh.nvim
+    - uses: actions/checkout@v4
       if: inputs.source-owner != ''
       with:
         repository: ${{ inputs.source-owner }}/flash-any-pinyin.nvim

@@ -15,6 +15,9 @@
 Demo 先用 `s` 跳转中文、韩文和图标，再展示多 source 共享首码的 `fz` 与 `f` 连跳，
 接着用 `dr` 远程删除，最后演示屏幕外混输搜索；继续输入会逐步跳过相似干扰项。
 
+生僻汉字、假名、韩文、拉丁变体和图标，可以混在同一屏用各自编码搜索。
+支持百万级大词典。[满屏多 source 演示](demos/README.md#满屏多-source--all-source-wall)。
+
 ## 安装与配置
 
 需要 Neovim **0.11+**、flash.nvim 和 C 编译器（GCC 或 Clang）。
@@ -352,7 +355,7 @@ utf-8。TSV 每行一对文本和编码，多个编码分行重复写入；逗�
 
 ## 开发与测量
 
-[当前实现及验证](docs/development.md) · [性能对照](docs/benchmarks.md)。
+[当前实现及验证](docs/development.md) · [性能对照](docs/comparisons.md)。
 C 编译统一由 `lua/flash-any/compiler.lua` 管理。在当前 Neovim 中执行
 `:lua require("flash-any.compiler").build()` 可强制重建并等待完成。Windows 需先关闭
 已加载 DLL 的实例，再从仓库根目录执行：

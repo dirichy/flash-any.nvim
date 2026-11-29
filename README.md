@@ -15,6 +15,9 @@ Built on [flash.nvim](https://github.com/folke/flash.nvim), with runtime matchin
 The demo starts with `s` label jumps for Chinese, Korean and icons, then `fz` and repeated `f` jumps,
 `dr` remote deletion, and incremental mixed search beyond the screen. Continue typing to skip near matches.
 
+Rare ideographs, kana, Hangul, Latin variants and icons can share one screen and one search.
+Supports million-entry dictionaries. [All-source demo](demos/README.md#满屏多-source--all-source-wall).
+
 ## Installation and setup
 
 Requires Neovim **0.11+**, flash.nvim, and a C compiler (GCC or Clang).
@@ -392,7 +395,7 @@ Matching text or queries containing NUL has undefined behavior.
 
 ## Development and measurement
 
-[Current implementation and validation](docs/development.md) · [Benchmarks](docs/benchmarks.md).
+[Current implementation and validation](docs/development.md) · [Performance comparisons](docs/comparisons.md).
 C compilation is owned by `lua/flash-any/compiler.lua`. To force a rebuild in an
 existing Neovim, run `:lua require("flash-any.compiler").build()`; this waits for the
 compiler to finish. On Windows, close instances that have loaded the DLL before rebuilding. From the repository root, use:
