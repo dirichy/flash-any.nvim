@@ -1,35 +1,40 @@
 # Demo recordings / 演示录制
 
-主 demo 由 [demo.lua](demo.lua) 配置，同一份 `sources = { "latin", "pinyin", "japanese", "korean", "nerdfont" }`
+主 demo 由 [demo.lua](demo.lua) 配置，同一份 `sources = { "latin", "pinyin", "japanese", "korean", "nerdfont", "latex", "emoji" }`
 按 `s → f → remote → search` 的顺序展示：
 
 | 场景 / Scene | 操作 / Input | 效果 / Result |
 | --- | --- | --- |
 | 标签跳转 / Label jumps | `s` → `zhongwen` / `gksrmf` / `vim` → 标签 / label | 依次跳到中文、한글 和 Vim 图标 |
-| 多 source 首码 / Shared first code | `fz`，再连续按 `f` | 依次跳到 ź、中、字、ず、코、zip 图标和字面 z |
+| 多 source 首码 / Shared first code | `fz`，再连续按 `f` | 依次跳到 ź、中、字、ず、코、zip 图标、ζ、🦓 和字面 z |
 | 远程删除 / Remote delete | `dr` → `taberu` → 标签 / label → `iW` | 删除食べる，返回操作起点 |
-| 屏幕外混输 / Offscreen mixed search | `<Space>/` → `cafe zw gksrmf taberu vim` → Enter | 输入时跳过干扰项，滚到最终目标 |
+| 屏幕外混输 / Offscreen mixed search | `<Space>/` → `cafe zw gksrmf taberu vim infty rocket` → Enter | 输入时跳过干扰项，滚到最终目标 |
 
-`fz` 的七个候选来自 Latin、拼音、日语、韩文、图标和字面匹配，首码都是 z；
+`fz` 的九个候选来自 Latin、拼音、日语、韩文、图标、LaTeX、Emoji 和字面匹配，首码都是 z；
+其中 ζ 对应 zeta，🦓 对应 zebra。
 后续 `f` 使用 Flash 原生连跳，不重输查询。录制器先用原生行移动定位到该场景，
 再观察真实 `f` 按键进入验证阶段，不替换 Flash 的字符映射。
 远程删除使用 `iW` 选择完整非空白词，避免原生 `iw` 将汉字与假名分开。
 回放验证删除寄存器中的目标词、实际操作符 `d`、删除后的缓冲区和返回位置；磁盘样本不能改变。
 
 search 段不选标签，只开启一次搜索；依次在 `cafe`、`cafe zw`、`cafe zw gksrmf`、
-`cafe zw gksrmf taberu` 和完整查询停顿，越过四处相似文本，滚动到初始屏幕之外的目标。
+`cafe zw gksrmf taberu`、`cafe zw gksrmf taberu vim`、
+`cafe zw gksrmf taberu vim infty` 和完整查询停顿，越过六处相似文本，滚动到初始屏幕之外的目标。
+infty 匹配 ∞，rocket 匹配 🚀，同一查询混用七种 source。
 空格按 ASCII 字面匹配，zw 是中文简拼，gksrmf 是韩文 두벌식 键位。
 状态栏实时回显实际按键。
 
 The main clip shows `s` label jumps for Chinese, Korean and icons, native repeated
 `f` motions, `dr` remote deletion and label-free incremental search, in that order.
-Seven spaced first-code candidates share z across all five sources and literal text.
+Nine spaced first-code candidates share z across all seven sources and literal text,
+including LaTeX zeta (ζ) and emoji zebra (🦓).
 The recorder moves to the character example with native line motions, then observes
 real `f` input without replacing Flash's character mappings. Remote delete uses
 `iW` to select the entire Japanese word. Playback verifies the delete operator,
 register contents, changed buffer, restored origin and unchanged fixture on disk.
-The continuous mixed search skips four near matches as the query grows and scrolls
-to a target outside the initial viewport. The status line echoes actual keys.
+The continuous mixed search skips six near matches as the query grows and scrolls
+to a target outside the initial viewport, combining all seven sources with infty (∞)
+and rocket (🚀). The status line echoes actual keys.
 
 修改 demo.lua 的 sources 和 examples 即可更换例子。每个例子包含 title、text 和 pattern；
 mode 默认为 `jump`，可选 `char`、`remote` 或 `search`。`char` 的 pattern 为单字素，
@@ -237,14 +242,15 @@ Failed runs also save available media and verification JSON for diagnosis; they 
 
 ## 独立 source / Optional sources
 
-主 demo 需要 pinyin、japanese、korean、nerdfont 四个外部 source，latin 已内置；字符演示只需要
+主 demo 和满屏 demo 需要 pinyin、japanese、korean、nerdfont、latex、emoji 六个外部 source，latin 已内置；字符演示只需要
 pinyin。将 FLASH_ANY_SOURCE_PATH 设置为这些插件目录的父目录，例如它们都位于家目录时：
 
 ```sh
 FLASH_ANY_SOURCE_PATH="$HOME" sh demos/record.sh
 ```
 
-目录名应为 flash-any-pinyin.nvim、flash-any-japanese.nvim、flash-any-korean.nvim、flash-any-nerdfont.nvim。
+目录名应为 flash-any-pinyin.nvim、flash-any-japanese.nvim、flash-any-korean.nvim、
+flash-any-nerdfont.nvim、flash-any-latex.nvim、flash-any-emoji.nvim。
 也可以使用 `.dev/source-packages` 或插件管理器的目录，录制入口不会加载个人 init.lua。
 只检查配置及匹配、不启动浏览器时，从核心仓库根目录运行：
 
@@ -253,16 +259,16 @@ FLASH_ANY_SOURCE_PATH="$HOME" nvim --clean -l demos/prepare-table.lua demos/demo
 ```
 
 默认演示 CI 从当前仓库所有者（可用仓库变量 FLASH_ANY_SOURCE_OWNER 覆盖）的
-flash-any-NAME.nvim main 分支安装 source，包括 japanese 和 korean；核心基础测试使用小型 fixture，
+flash-any-NAME.nvim 的 main 分支安装 source（emoji 使用 master），包括 latex 和 emoji；核心基础测试使用小型 fixture，
 不依赖这些 source 仓库。普通外部 file 录制无需安装上述插件。
 
-The main demo needs external pinyin, japanese, korean and nerdfont sources; latin is built
-in. Character recordings need pinyin only. Set FLASH_ANY_SOURCE_PATH to the parent
+The main and all-source demos need external pinyin, japanese, korean, nerdfont, latex
+and emoji sources; latin is built in. Character recordings need pinyin only. Set FLASH_ANY_SOURCE_PATH to the parent
 of the source checkouts (for example HOME), without loading personal configuration.
 The same preparation entry accepts demo.lua plus the demo output name; record.sh
 also accepts `demo /path/config.lua` for a different examples configuration.
-Recording CI installs published source dependencies, including japanese and korean, from the
-repository owner; set FLASH_ANY_SOURCE_OWNER to use a different owner. Core tests use small fixtures;
+Recording CI installs published source dependencies, including latex and emoji, from the
+repository owner (main branches, except emoji on master); set FLASH_ANY_SOURCE_OWNER to use a different owner. Core tests use small fixtures;
 ordinary file-based table recordings do not need the optional packages.
 
 
@@ -345,21 +351,21 @@ depends on both the table and installed fonts. Inspect the rendered frames as we
 FLASH_ANY_SOURCE_PATH="$HOME" sh demos/record.sh mixed-any
 ```
 
-15 行 × 38 格，混排真实 Latin、pinyin、japanese、korean 和 nerdfont source 中的文字与图标。
+15 行 × 38 格，混排真实 Latin、pinyin、japanese、korean、nerdfont、latex 和 emoji source 中的文字、符号与图标。
 固定种子从当前码表抽样，优先选择生僻汉字；字体不覆盖的条目跳过。
-每格均用实际 C 引擎验证编码可匹配，再选五个 source 的查询，通过真实输入与 Enter 连续跳转。
-验证报告保留全部 570 格的文字、编码、source 和字体，及五次实际跳转与中间查询。
+每格均用实际 C 引擎验证编码可匹配，再选七个 source 的查询，通过真实输入与 Enter 连续跳转。
+验证报告保留全部 570 格的文字、编码、source 和字体，及七次实际跳转与中间查询。
 录制产物为 `mixed-any.gif / .mp4 / .png`，加入 `demos/output/README.local.md` 本地预览；
 CI 录制并发布同名媒体；README 后部直接展示固定 Release GIF，并提供高清 MP4 链接。
 
 配文“支持百万级大词典”描述核心容量：已有 1,870,585 个去重 key 的完整构建及扫描验证。
 该规模控制组使用统一测试编码；保留真实显式编码的子集为 888,841 个 key。
-本片使用五个实际 source，不将画面的 570 格或当前 source 字典条目数冒称为百万条。
+本片使用七个实际 source，不将画面的 570 格或当前 source 字典条目数冒称为百万条。
 容量验证与数据口径见[性能记录](../docs/benchmarks.md#v13局部模数与8字节节点--local-moduli-in-eight-byte-units)。
 
-A seeded 15×38 wall mixes Latin variants, rare ideographs, Japanese, Korean and Nerd Font icons
-from the actual source dictionaries. Font coverage and real engine matches are checked for every
-cell. Five native searches demonstrate all sources, with live query and cursor verification.
+A seeded 15×38 wall mixes Latin variants, rare ideographs, Japanese, Korean, Nerd Font icons,
+LaTeX math symbols and emoji from the actual source dictionaries. Font coverage and real engine matches are checked for every
+cell. Seven native searches demonstrate all sources, with live query and cursor verification.
 “Million-entry dictionary support” describes core capacity: the documented full build and scan
 control contains 1,870,585 keys with synthetic codes; its real-code subset contains 888,841 keys.
 The clip uses real source dictionaries and does not claim that its 570 cells form a million-entry table.

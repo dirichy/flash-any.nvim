@@ -174,7 +174,7 @@ assert(workflow:find("config: demo.lua", 1, true) and not workflow:find("      f
 -- The main clip plans labelled jumps, real f repeats, remote delete and offscreen search.
 -- Small dictionaries keep core tests independent of optional source downloads.
 local main = assert(loadfile(project .. "/demos/demo.lua"))()
-assert(vim.deep_equal(main.sources, { "latin", "pinyin", "japanese", "korean", "nerdfont" }))
+assert(vim.deep_equal(main.sources, { "latin", "pinyin", "japanese", "korean", "nerdfont", "latex", "emoji" }))
 main.sources = {
 	"latin",
 	{ data = { ["中"] = "zhong", ["文"] = "wen", ["字"] = "zi" }, matcher = "initial" },
@@ -184,6 +184,8 @@ main.sources = {
 	},
 	{ data = { ["한"] = "gks", ["글"] = "rmf", ["코"] = "zh", ["드"] = "em" } },
 	{ data = { [""] = "vim", [""] = "zip" }, matcher = "prefix" },
+	{ data = { ["ζ"] = "zeta", ["∞"] = "infty" } },
+	{ data = { ["🦓"] = "zebra", ["🚀"] = "rocket" }, matcher = "prefix" },
 }
 local prepared = assert(prepare(main, { TABLE_FILE = "must-not-override-main.tsv" }, "demo"))
 assert(#prepared.stages == 6 and prepared.verification == "verification.json")
@@ -195,14 +197,14 @@ for index, stage in ipairs(prepared.stages) do
 	end
 	assert(fixture[stage.target[1]]:sub(stage.target[2] + 1, stage.target[2] + #stage.text) == stage.text)
 	if stage.mode == "char" then
-		assert(#stage.positions == 7 and vim.deep_equal(stage.positions[1], stage.target))
+		assert(#stage.positions == 9 and vim.deep_equal(stage.positions[1], stage.target))
 	else
 		assert(stage.matches >= 1 and stage.label)
 	end
 end
 assert(prepared.stages[4].mode == "char" and prepared.stages[5].mode == "remote")
 assert(prepared.stages[6].mode == "search" and prepared.stages[6].matches == 1)
-assert(#prepared.stages[6].previews == 5)
+assert(#prepared.stages[6].previews == 7)
 for index, pos in ipairs(prepared.stages[6].previews) do
 	if index > 1 then
 		assert(pos[1] - prepared.stages[6].previews[index - 1][1] > 20, "search previews must cross viewports")

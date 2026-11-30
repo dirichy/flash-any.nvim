@@ -28,7 +28,7 @@ elseif scene == "long" then
 elseif scene == "mixed" then
 	assert(provider == "any")
 	config.title = "All sources. Million-entry dictionary support."
-	config.sources = { "latin", "pinyin", "japanese", "korean", "nerdfont" }
+	config.sources = { "latin", "pinyin", "japanese", "korean", "nerdfont", "latex", "emoji" }
 else
 	error("unknown comparison scene: " .. scene)
 end

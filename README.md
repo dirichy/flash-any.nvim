@@ -2,50 +2,45 @@
 
 [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-> `main` uses the C matching core and a configuration API incompatible with the legacy version.
+> Configuration on `main` is incompatible with the previous version.
 > For the previous version, see the [master branch README](https://github.com/dirichy/flash-any.nvim/blob/master/README.old.md).
 
-Jump with Latin variants, Chinese pinyin, Japanese romaji, Korean keyboard strokes, icon names or custom encodings.
-Built on [flash.nvim](https://github.com/folke/flash.nvim), with runtime matching handled entirely in C.
+Jump to Chinese, Japanese, Korean, math symbols, icons and emoji using familiar spellings or names.
+Built on [flash.nvim](https://github.com/folke/flash.nvim), with multiple encodings in a single search.
 
-![s jumps, shared-code f repeats, remote delete and offscreen mixed search](https://github.com/dirichy/flash-any.nvim/releases/download/demos/demo.gif)
+![Mixed search across languages, math symbols and emoji](https://github.com/dirichy/flash-any.nvim/releases/download/demos/demo.gif)
 
-[HD MP4](https://github.com/dirichy/flash-any.nvim/releases/download/demos/demo.mp4) · [Playback verification](https://github.com/dirichy/flash-any.nvim/releases/download/demos/verification.json)
-
-The demo starts with `s` label jumps for Chinese, Korean and icons, then `fz` and repeated `f` jumps,
-`dr` remote deletion, and incremental mixed search beyond the screen. Continue typing to skip near matches.
+[HD MP4](https://github.com/dirichy/flash-any.nvim/releases/download/demos/demo.mp4)
 
 ## Installation and setup
 
-Requires Neovim **0.11+**, flash.nvim, and a C compiler (GCC or Clang).
-Windows requires native MinGW-w64 GCC matching Neovim's architecture; put `gcc` on
-PATH or set `CC` to the compiler executable. Public Lua/C headers are bundled;
-Windows links against `lua51.dll` next to Neovim. No make or build hook is required.
+Requires Neovim **0.11+**, [flash.nvim](https://github.com/folke/flash.nvim), and a C compiler (GCC or Clang).
+On Windows, use MinGW-w64 GCC matching Neovim's architecture and ensure `gcc` is on PATH.
+The first use builds automatically; wait for it to finish before using your selected sources. Restart Neovim after updates.
 
-Setup automatically compiles a missing, outdated or unloadable C module in a background
-compiler process, without launching another Neovim. Flash's native matching remains
-available during the first compilation. Later startups reuse the compiled module.
-Restart Neovim after plugin updates. On Windows, close other Neovim instances using
-the plugin if they prevent replacing the DLL.
+### Source index
 
-The core includes Unicode literal matching (the literal matching functionality of flash.nvim)
-and the optional `latin` source. `sources = {}` enables literal matching alone;
-`sources = { "latin" }` also matches Latin letter variants. Other tables are provided by external plugins:
+Sources define the encodings you can use to search text. `latin` is built in; install other sources as needed.
+Each repository documents installation and source-specific options.
 
-- [`dirichy/flash-any-pinyin.nvim`](https://github.com/dirichy/flash-any-pinyin.nvim) — Chinese pinyin and double pinyin
-- [`dirichy/flash-any-tiger.nvim`](https://github.com/dirichy/flash-any-tiger.nvim) — Chinese Tiger shape codes
-- [`dirichy/flash-any-japanese.nvim`](https://github.com/dirichy/flash-any-japanese.nvim) — Japanese romaji for kana, kanji and dictionary words
-- [`dirichy/flash-any-korean.nvim`](https://github.com/dirichy/flash-any-korean.nvim) — Korean Dubeolsik keyboard strokes
-- [`dirichy/flash-any-nerdfont.nvim`](https://github.com/dirichy/flash-any-nerdfont.nvim) — Nerd Font icons
+| Category | Source |
+| --- | --- |
+| Latin letters | `latin` (built in) |
+| Chinese | [Pinyin / double pinyin](https://github.com/dirichy/flash-any-pinyin.nvim) · [Tiger](https://github.com/dirichy/flash-any-tiger.nvim) · [Wubi 86](https://github.com/dirichy/flash-any-wubi86.nvim) |
+| Japanese | [Romaji](https://github.com/dirichy/flash-any-japanese.nvim) |
+| Korean | [Dubeolsik keyboard strokes](https://github.com/dirichy/flash-any-korean.nvim) |
+| Symbols and icons | [LaTeX](https://github.com/dirichy/flash-any-latex.nvim) · [Emoji](https://github.com/dirichy/flash-any-emoji.nvim) · [Nerd Font](https://github.com/dirichy/flash-any-nerdfont.nvim) |
 
-A lazy.nvim configuration for the demo sources, including `f/F/t/T`:
+### lazy.nvim configuration
+
+This lazy.nvim configuration enables all demo sources and sets up jumps, remote operations and search:
 
 ```lua
 {
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
-  build = "lua/flash-any/compiler.lua",
+  -- Set lazy = true to load on keypress; the first use may need time to build
   lazy = false,
   dependencies = {
     "folke/flash.nvim",
@@ -53,11 +48,15 @@ A lazy.nvim configuration for the demo sources, including `f/F/t/T`:
     "dirichy/flash-any-japanese.nvim",
     "dirichy/flash-any-korean.nvim",
     "dirichy/flash-any-nerdfont.nvim",
+    "dirichy/flash-any-latex.nvim",
+    "dirichy/flash-any-emoji.nvim",
   },
-  opts = { sources = { "latin", "pinyin", "japanese", "korean", "nerdfont" }, char = true },
+  -- Choose sources as needed and remove unused dependencies; see the source index above
+  opts = { sources = { "latin", "pinyin", "japanese", "korean", "nerdfont", "latex", "emoji" }, char = true },
   keys = {
     { "s", mode = { "n", "x", "o" }, function() require("flash-any").jump() end },
     { "r", mode = "o", function() require("flash-any").remote() end },
+    -- Optional search keys; see Search mode below for native search interaction
     { "<leader>/", function() require("flash-any").search() end, desc = "Flash Any search" },
     { "n", mode = { "n", "x", "o" }, expr = true, function()
       return vim.fn.getreg("/") ~= "" and "n" or "<Cmd>lua require('flash-any').search_repeat('n')<CR>"
@@ -71,120 +70,99 @@ A lazy.nvim configuration for the demo sources, including `f/F/t/T`:
     { "gN", mode = { "n", "x", "o" }, expr = true, function()
       return vim.fn.getreg("/") ~= "" and "gN" or "<Cmd>lua require('flash-any').search_repeat('gN')<CR>"
     end },
+    -- With lazy = true, let f/F/t/T trigger loading too
+    { "f", mode = { "n", "x", "o" } },
+    { "F", mode = { "n", "x", "o" } },
+    { "t", mode = { "n", "x", "o" } },
+    { "T", mode = { "n", "x", "o" } },
   },
 }
 ```
 
-`build` compiles the C module during installation and updates in the current Neovim.
-It is optional: without it, setup compiles the module automatically when needed.
+`<leader>/` and `n/N/gn/gN` enable [search mode](#search-mode) and can be removed if unnecessary.
+Confirming a query clears the native search register by default; see [repeating searches with native keys](#repeating-searches-with-native-keys).
 
-Keep only the external sources you need, removing both their dependency and source
-name. Tiger users can add dirichy/flash-any-tiger.nvim and select tiger instead of
-pinyin. The built-in latin source needs no extra plugin. Displaying icons requires
-a Nerd Font in your terminal.
+See the [source index](#source-index) for more sources. Remove unused dependencies and `sources` entries.
+To use another source, add its plugin dependency and name to `sources`; Tiger, for example, uses
+`dirichy/flash-any-tiger.nvim` and `"tiger"`. Nerd Font icons require a suitable terminal font.
 
-With any plugin manager, load the dependencies and call setup:
+With other plugin managers, load Flash and the selected sources before calling setup and defining keys.
+This minimal configuration enables literal matching only; `sources = { "latin" }` also matches Latin letter variants:
 
 ```lua
 require("flash-any").setup({ sources = {} })
 vim.keymap.set({ "n", "x", "o" }, "s", function() require("flash-any").jump() end)
 ```
 
-Call setup once per Neovim session; a second call raises an error
-without changing the existing configuration. A synchronous initialization failure may
-be corrected and retried. Once setup returns successfully, use `rebuild()` to refresh
-dictionaries, including retrying a failed background build. Setup caches the dictionary
-for reuse on later startups.
-Other Flash jump options, such as `labels`, `search` and `jump`,
-can still be passed to setup. `jump(opts)`, `remote(opts)` and `search(opts)` merge
-single-call Flash options with setup and reuse its dictionary. Configure `sources`,
-`binary` and `char` only in setup; runtime calls never build another dictionary.
+Call `setup()` once per session. Restart Neovim after changing configuration.
+Flash options such as `labels`, `search` and `jump` can be passed to setup or overridden for a single call:
 
-`matcher` and `labeler` are managed by flash-any and cannot be overridden in setup
-or individual calls; use `labels` to configure jump labels.
+```lua
+require("flash-any").jump({ jump = { pos = "end" } })
+```
 
-APIs and options documented in the README or present in the default configuration
-are stable public interfaces. Anything else is internal and may change without
-compatibility guarantees.
+Configure `sources`, `binary` and `char` in setup only. Use `labels` to customize jump labels;
+`matcher` and `labeler` are managed by the plugin and cannot be overridden.
 
 ## Usage
 
-Press `s`, type a query, then choose a displayed label. The same source configuration
-accepts all of these examples, including the final query as one continuous search:
+Press `s`, type a query, then press the label beside your target. The configuration above supports these queries:
 
 | Example | Buffer text | Query |
 | --- | --- | --- |
-| Latin accents | café | `cafe` |
+| Latin variants | café | `cafe` |
 | Chinese pinyin | 中文 | `zhongwen` |
 | Japanese romaji | 食べる | `taberu` |
-| Korean Dubeolsik | 한글 | `gksrmf` |
+| Korean keyboard strokes | 한글 | `gksrmf` |
 | Nerd Font icon |  | `vim` |
-| Mixed input | café 中文 한글 食べる  | `cafe zw gksrmf taberu vim` |
+| LaTeX math symbol | ∞ | `infty` |
+| Emoji | 🚀 | `rocket` |
+| Mixed input | café 中文 한글 食べる  ∞ 🚀 | `cafe zw gksrmf taberu vim infty rocket` |
 
-In the mixed query, zw uses Chinese initials; the spaces are literal ASCII. Full
-pinyin and initials can mix too. Initials use the first letter: 输 is s, not sh.
-Other code tables and double-pinyin schemes are documented by their source plugins.
-If no label appears at the expected position, keep typing.
+Here, `zw` is abbreviated pinyin, and spaces are typed literally. Full pinyin and initials can be mixed;
+initials use only the first letter, so 输 is `s`, not `sh`. See each source's documentation for double pinyin and other options.
+If the expected target has no label or matches overlap, keep typing to narrow the results.
 
-Jump searches display non-overlapping matches on each line so trailing labels have
-clear ranges. Earlier endings win; matches with the same end prefer the shorter
-range. Hidden alternatives still participate when you continue typing.
+Press `dr`, search for a target and choose its label, then type `iW` to delete a distant word and return to your original position.
+Use `yr` to copy instead. `iW` selects a complete whitespace-delimited word, useful for Japanese words containing kanji and kana.
 
-In operator-pending mode, press `dr`, search for the target and select a label, then
-type `iW` to delete the remote word and return to the original position, as shown in the demo.
-Use `yr` to copy instead. `iW` selects the whole nonblank word, including mixed kanji/kana.
+ASCII literals and the built-in latin source follow Neovim's `ignorecase` and `smartcase`, including in `f/F/t/T`.
+With `ignorecase`, case is ignored; adding `smartcase` makes queries containing uppercase letters case-sensitive.
+Option changes take effect on the next match.
 
-ASCII literal text and the built-in latin table follow Neovim's `ignorecase` and
-`smartcase` settings, including in `f/F/t/T`. Enabling `ignorecase` ignores letter
-case; with `smartcase` also enabled, a query containing an uppercase letter becomes
-case-sensitive. Option changes take effect on the next match.
+With `sources = { "latin" }`, `e` matches `é` and `é`, `o` matches `ø`, `ae` matches `æ`, and `ss` matches `ß`.
+Uppercase letters retain uppercase codes (`É` → `E`, `Æ` → `AE`), following the same case options.
+Combining accents are matched with their letter. See [Latin coverage and data sources](docs/latin.md).
 
-With `sources = { "latin" }`, `e` matches `é` and `é`, `o` matches `ø`, `ae` matches
-`æ`, and `ss` matches `ß`. Capital letters retain capital codes (`É` → `E`, `Æ` → `AE`),
-following the `ignorecase` / `smartcase` settings above. Combining suffixes after a
-letter are consumed with the entire grapheme. See [Latin coverage and data sources](docs/latin.md).
-
-Korean matching uses keyboard positions rather than romanization: `gksrmf → 한글`.
-Keep English input active; `rk → 가` and `Rk → 까` stay distinct regardless of
-`ignorecase` / `smartcase`. See the [Korean source](https://github.com/dirichy/flash-any-korean.nvim).
+Korean uses keyboard strokes, not romanization: `gksrmf → 한글`. Keep your input in English while searching.
+`rk → 가` and `Rk → 까` remain distinct regardless of `ignorecase` / `smartcase`.
+See the [Korean source](https://github.com/dirichy/flash-any-korean.nvim).
 
 ### Search mode
 
-`search()` uses the same sources to find the next match in the current buffer,
-following `'wrapscan'` by default and including offscreen results. Typing previews the target;
-Enter confirms, Esc restores the original position, and Backspace edits the query.
-There are no labels or automatic confirmation when only one match remains.
-Preview and highlighting run asynchronously in batches; editing cancels the old query.
-Enter finishes any pending work synchronously. Batches yield after about 2 ms, but
-matching a single very long line cannot be interrupted and may still pause input.
+`search()` uses the same sources to find the next match in the current buffer, including offscreen results.
+It follows `wrapscan` by default. Typing previews results; Enter confirms, Esc restores the original position, and Backspace deletes input.
+There are no labels, and a single remaining result does not end the search early.
+Very long lines may cause brief pauses.
 
-The plugin provides search APIs without registering default mappings.
-The lazy.nvim example above maps `<leader>/` to search; change or remove that entry
-as needed. With other plugin managers, add a mapping after setup:
+The plugin provides search APIs without default keymaps. The lazy.nvim example above maps `<leader>/` to search;
+change or remove it as needed. With other plugin managers, add this mapping after setup:
 
 ```lua
 vim.keymap.set("n", "<leader>/", function() require("flash-any").search() end, { desc = "Flash Any search" })
 ```
 
-For example, with pinyin configured, `zhongwen` finds 中文. ASCII punctuation is
-literal, with no regex syntax. `search(opts)` accepts Flash options, for example
-`search({ search = { forward = false, wrap = false } })`. These options override setup
-for this call while retaining its dictionary. It also accepts `clear_search_register`, below.
+For example, `zhongwen` finds 中文 with pinyin enabled. ASCII punctuation is literal, not a regular expression.
+To search backward or disable wrapping for one call, pass options to `search()`:
+
+```lua
+require("flash-any").search({ search = { forward = false, wrap = false } })
+```
 
 #### Repeating searches with native keys
 
-Confirming a nonempty query with Enter remembers its query, direction and wrapping
-options, even when no match exists, and clears the native search register `@/` by
-default. Esc and Enter with empty input preserve the previous search.
-`search_repeat(key, opts)` accepts `"n"`, `"N"`, `"gn"` or `"gN"`. `n/N` move in the
-remembered direction or its opposite; `gn/gN` select a match forward or backward,
-independently of that direction. Counts, Visual selections and operators work,
-including `2n`, `dn`, `dgn` and `cgn` followed by `.`. Each repeat searches the
-current buffer from the current cursor synchronously. Without a confirmed Flash Any
-query, it delegates to native commands, retaining their errors and substitute fallback.
-
-These optional mappings use native searches whenever `@/` is nonempty; otherwise,
-they repeat Flash Any's query. Remove `gn/gN` if you only want `n/N`:
+The lazy.nvim configuration above includes repeat keys. With other plugin managers, add these mappings after setup.
+`gn/gN` select the next or previous match; omit them if you only need jumps:
 
 ```lua
 for _, key in ipairs({ "n", "N", "gn", "gN" }) do
@@ -197,27 +175,39 @@ for _, key in ipairs({ "n", "N", "gn", "gN" }) do
 end
 ```
 
-Native `/ ? * # g* g#`, or another plugin writing `@/`, reclaim the mappings
-without key or mode listeners. `search_repeat()` checks the same register too,
-so operator redo with `.` follows the latest search owner. No mappings are
-installed or removed automatically; incorporate the same rule into custom maps.
+After Enter confirms a query, `n` continues in the last direction and `N` reverses it; Esc preserves the previous query.
+Counts and operators work too, including `2n`, `dn`, `dgn`, and `cgn` followed by `.` to repeat the edit.
+Queries persist across buffers; repeats start at the current cursor.
 
-`clear_search_register` defaults to `true`. Disable it in setup, or override it for
-one search:
+After native searches such as `/`, `?`, `*` or `#`, `n/N/gn/gN` automatically use native search again.
+After a flash-any search, they repeat the flash-any query. Merge existing mappings using the same approach.
+
+<details>
+<summary>Keep Neovim's native search pattern</summary>
+
+By default, confirming a flash-any query clears the native search register `@/` so these mappings use the new query.
+To retain the native pattern, set `clear_search_register = false`:
 
 ```lua
 require("flash-any").setup({ sources = { "latin" }, clear_search_register = false })
-require("flash-any").search({ clear_search_register = true }) -- clear for this call
--- Alternatively, keep the default setup and preserve the native pattern once:
+require("flash-any").search({ clear_search_register = true }) -- Clear only for this call
+-- Or keep setup defaults and retain the native pattern for this call:
 require("flash-any").search({ clear_search_register = false })
 ```
 
-When clearing is disabled, a nonempty native register still wins in these mappings.
-This suits standalone searches or configurations with their own dispatch rules.
+When clearing is disabled, a nonempty native `@/` still takes priority, so these mappings continue using native search.
+This suits configurations that use a separate search entry or their own dispatch rules.
 
-To make `n` always search forward and `N` backward after either `/` or `?`, replace
-those two mappings with the following. `opts.forward` overrides the absolute
-direction without changing the remembered direction:
+Flash-any queries are not added to native search history. Clearing `@/` removes native search highlighting;
+`/<Enter>`, `:s//…/`, search counts and `Ctrl-R /` cannot reuse flash-any queries.
+
+</details>
+
+<details>
+<summary>Always use n forward and N backward</summary>
+
+To make `n` always go forward and `N` backward regardless of whether the last search used `/` or `?`,
+replace the corresponding two mappings with these. `opts.forward` sets an absolute direction without changing the saved direction:
 
 ```lua
 for _, key in ipairs({ "n", "N" }) do
@@ -232,113 +222,62 @@ for _, key in ipairs({ "n", "N" }) do
 end
 ```
 
-**Limitations:** `@/` and the remembered Flash Any query are session-wide, across
-buffers. Clearing removes the previous pattern from `@/` (without deleting native history) and affects its highlights,
-`Ctrl-R /` and empty-pattern commands; some native empty-pattern searches may fall
-back to the last `:s` pattern. Flash Any queries are not native regexes, do not enter
-native search history, and do not replace `/ ? * #`. Native `/<Enter>`, `:s//…/`,
-search counts and persistent highlights do not understand these queries. Native
-`gn/gN` only support Flash Any matches through the optional mappings above.
+</details>
 
 ### Character motions f/F/t/T
 
-Set `char = true` in flash-any's setup to connect all `f/F/t/T` motions automatically:
+Set `char = true` in flash-any setup to enable all `f/F/t/T` motions:
 
 ```lua
 require("flash-any").setup({ sources = { "latin", "pinyin" }, char = true })
 ```
 
-`char` is a boolean, default `false`, configured only in setup.
-Character motions use setup's sources.
-`fz` matches codes beginning with z and literal z. Flash owns keys, labels, counts,
-`;`/`,` repeats and operators. Existing Flash options such as `multi_line`, `jump_labels`
-and custom keys are preserved; `modes.char.enabled = false` still disables Flash's character mode.
-Configure Flash before flash-any: a later `require("flash").setup()` can replace the matcher.
-The low-level `require("flash-any").char` callback remains available
-for manual integration. In lazy.nvim, enabling `char` also requires loading the plugin at startup
-(`lazy = false`), so f works before the first s jump.
-
+`fz` can jump to 中 (zhong), ζ (zeta), 🦓 (zebra), and literal z, depending on the enabled sources.
+Counts, `;`/`,` repeats and operators work as in Flash.
+Configure Flash before flash-any if you use both. Existing `multi_line`, `jump_labels` and custom keys remain active;
+`modes.char.enabled = false` disables character motions.
+For manual integration, use `require("flash-any").char`; see the [development guide](docs/development.md).
+With lazy.nvim, use `lazy = false` to load at startup, or declare `f/F/t/T` in `keys` for normal, visual
+and operator-pending modes as above to load on demand.
 
 ## Configure tables
 
-Select sources in setup. Latin is built in; Chinese, Japanese, Korean and icon sources
-come from the plugins listed above and must load before setup:
+Add source names to setup's `sources` list. For source-specific options, use a table with `name`.
+For example, enable Flypy double pinyin and prefix matching for emoji names:
 
 ```lua
 require("flash-any").setup({
   sources = {
     "latin",
-    "pinyin",
-    "japanese",
-    "korean",
-    "nerdfont",
-    -- { name = "pinyin", scheme = "flypy", fuzzy = true },
-    -- { name = "tiger" },
+    { name = "pinyin", scheme = "flypy", fuzzy = true },
+    { name = "emoji", matcher = "prefix" },
   },
 })
 ```
 
-Use `binary = "/path/flash-any.bin"` to specify a fixed output path. If the file is
-missing, it is built from sources; specifying only binary loads an existing file.
-Tables are read completely during construction; runtime matching uses the binary.
-For Lua/TSV companions, Lua entries take precedence.
-Failed builds retain the old output, and existing searches continue using their
-snapshot.
+Load external source plugins before setup. Each source documents its own options, such as double pinyin and fuzzy spelling.
 
-Missing dictionaries are built asynchronously in a headless Neovim process, keeping the
-editor responsive. Setup and `:FlashAnyBuildTable` notify when construction starts and send an INFO notification on success.
-Searches during construction use the previous dictionary,
-or literal matching if none exists, and notify once per search. Each query keeps one
-immutable dictionary snapshot across all batches and Enter. After a successful build,
-the next change to query input or a new search uses the new dictionary; unchanged input
-keeps its current snapshot. Source factories/converters must be available on runtimepath;
-the worker does not load your init.lua or inherit in-memory Lua state.
+`matcher` supports `full_code` (complete codes), `initial` (complete codes or initials),
+`prefix` (code prefixes), and `letter` (complete codes following case options). Usually, keep the source's default.
+A source with `fallback = true` only supplies codes for text not covered by earlier sources.
 
-Named sources use author-provided versions for cache invalidation (default `0`);
-package files are no longer scanned. Authors must bump the version after dictionary or
-conversion changes; restart Neovim after updating source modules. After manual edits, use:
+### Update tables
+
+Restart Neovim after installing or updating a source. After manually editing a table, rebuild it with:
 
 ```lua
 require("flash-any").rebuild()
 ```
 
-This asynchronously rebuilds setup's sources, retaining its Flash options
-and current query snapshots. At most one runtime dictionary build runs at a time;
-repeated calls during construction reuse that task without queuing another. If data
-changes during construction, call rebuild again after it finishes. Setup must include
-`sources`; a binary-only setup cannot be rebuilt. See the [source version contract](docs/sources.md#工厂--factory).
+Existing tables remain usable during rebuilding; before the first build completes, only literal matching is available.
+If a build fails, run `:checkhealth flash-any`, fix configuration or dependency issues, then call `rebuild()` again.
 
-The v14 format requires regenerating older explicit binaries; automatic caches rebuild.
-Restart Neovim after updating; the C module rebuilds automatically when needed.
-`require("flash-any.build").binary()` remains available for explicit exports and development tools.
-
-| Source | Contents / default behavior |
-| --- | --- |
-| `latin` | Latin letter variants, `letter` |
-| `pinyin` | Full pinyin, accepting full codes and initials; defaults to full codes when a scheme is configured |
-| `japanese` | Kana and dictionary kanji/word readings, romaji spelling groups, `full_code` |
-| `korean` | Modern Hangul via Dubeolsik keyboard strokes, case-sensitive `full_code` |
-| `nerdfont` | Nerd Font icon names, `prefix` |
-| `tiger` | Tiger codes, with optional selection keys assigned by weight: space for the first candidate and semicolon for the second by default |
-
-Double pinyin, fuzzy spelling and default selection keys are configured by the
-corresponding source and documented with it.
-
-Each source's `matcher` can use one of four built-in modes: `full_code`, `initial`,
-`prefix` or `letter`. All ordinary sources participate in matching. A source with
-`fallback = true` only provides codes for graphemes not recognized by earlier sources.
-An empty code array also counts as recognized and blocks later fallbacks.
-
-Sources can share spelling groups and combine them into syllable sequences. Each
-syllable independently accepts full codes, initials or prefixes according to the
-chosen matcher; see [group sequences and converters](docs/sources.md#内部编码组--internal-spelling-groups).
+To load a prebuilt table, set `binary = "/path/flash-any.bin"` in setup.
+See the [table reference](docs/sources.md) for exporting and version requirements.
 
 ### Custom tables
 
-Use `data` for punctuation and a few custom symbols; use `file` for dictionaries.
-Automatic cache checks warn once per process when explicit `data` sources total
-more than 200 text entries; multiple codes for one entry count once. This is a
-performance hint, not a usage limit.
+Use `data` for a few custom text entries or symbols, and `file` for larger tables:
 
 ```lua
 sources = {
@@ -346,77 +285,37 @@ sources = {
   {
     file = "/path/table.dict.yaml",
     matcher = "full_code",
-    -- Optional build-time code conversion
+    -- Optional code conversion
     -- converter = "/path/converter.lua",
   },
 }
 ```
 
-Third-party projects can directly provide Rime, TSV, CSV, whitespace-separated,
-Fcitx or IBus tables, without sorting, a Lua common-character table or a source
-module. Tab-separated tables use one code per row; repeat rows for multiple codes.
-An optional `converter` points to a Lua file returning `function(codes, text)`, called
-once per text entry at build time with its complete code array and original text.
-Return a code array, or nil/an empty array to omit the entry; single-argument functions still work. See [integration and converters](docs/sources.md) ·
-[third-party recording and README templates](demos/README.md#第三方码表--third-party-tables).
+Keys in `data` can be characters, complete emoji or phrases; values can be a code string or an array of codes.
+Ordinary codes must be nonempty ASCII strings without NUL.
 
-`data` accepts a single code string or an array of codes; codes must be nonempty
-ASCII strings without NUL, or valid group references/sequences with Unicode names.
-Group spellings remain ASCII. Lua factories and build-time conversions can generate tables.
-For your first extension, follow the [step-by-step source guide](docs/writing-sources.md)
-for local installation, verification and demo publication. See the
-[table development reference](docs/sources.md) for complete options.
+`file` accepts Rime, TSV, CSV, whitespace-separated, Fcitx and IBus tables. Each TSV row contains text and a code,
+separated by a tab; use separate rows for multiple codes for the same text.
+Set `converter` when codes need conversion; see the [table reference](docs/sources.md).
 
-Keys may be complete Unicode 17 graphemes or phrases, such as `á`, `👩‍💻` or 中国.
-Single characters and overlapping phrases of different lengths all participate;
-input can continue into the following text after consuming a phrase's code.
-Matches start and end at grapheme boundaries, stay within one line, and apply no Unicode normalization.
-Byte positions follow Neovim conventions; highlighting covers the last codepoint
-of a complex grapheme.
+To create a source plugin, start with the [step-by-step guide](docs/writing-sources.md).
+The [recording guide](demos/README.md) includes recording and README templates.
 
-### Convert existing dictionaries
+## Match any character
 
-```vim
-:FlashAnyBuildTable source.dict common.lua [full.tsv|-] [common-from.lua|-] [format] [encoding]
-:checkhealth flash-any
-```
+From rare ideographs to math symbols and emoji, search using their own encodings, with support for million-entry dictionaries.
+For other characters or encoding schemes, [create your own source plugin](docs/writing-sources.md).
 
-Only the input and Lua output paths are required. format is
-auto/rime/tsv/tab/csv/space/fcitx/ibus, and encoding defaults to utf-8. TSV uses one
-text/code pair per row; repeat rows for multiple codes. Commas are preserved
-literally, and duplicate entries are merged. The converter preserves original
-phrase keys and reports their count; they can be compiled directly without filtering.
-Codes cannot contain tabs or
-newlines or NUL; supplementary direct Lua tables allow other non-NUL ASCII bytes.
-Matching text or queries containing NUL has undefined behavior.
-
-## A screen full of sources
-
-Rare ideographs, Japanese, Hangul, Latin variants and icons share one screen and one search.
-Supports million-entry dictionaries.
-
-![All-source demo](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.gif)
+![Match any character](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.gif)
 
 [Watch the all-source demo (MP4)](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.mp4)
 
 ## Development and measurement
 
-[Current implementation and validation](docs/development.md) · [Performance comparisons](docs/comparisons.md).
-C compilation is owned by `lua/flash-any/compiler.lua`. To force a rebuild in an
-existing Neovim, run `:lua require("flash-any.compiler").build()`; this waits for the
-compiler to finish. On Windows, close instances that have loaded the DLL before rebuilding. From the repository root, use:
-
-```sh
-nvim --clean -l lua/flash-any/compiler.lua
-```
-
-`CC` selects a compiler executable. `CPPFLAGS`, `CFLAGS` (default `-O3`) and `LDFLAGS`
-accept whitespace-separated arguments without shell quoting or expansion.
-The Unicode header `src/grapheme_data.h` is committed with the source; regenerate it
-only when updating Unicode data. clangd uses `compile_flags.txt` directly.
+[Implementation and builds](docs/development.md) · [Table reference](docs/sources.md) ·
+[Performance comparisons](docs/comparisons.md) · [Demo recording](demos/README.md).
 
 ## License
 
-Project code is [MIT](LICENSE). Unicode data retains its upstream license; see
-[THIRD_PARTY.md](THIRD_PARTY.md). Each independent source provides its own table
-provenance and license. [Demo recording](demos/README.md).
+Project code is [MIT](LICENSE). Unicode data retains its upstream licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).
+Each external source provides its own table provenance and license.

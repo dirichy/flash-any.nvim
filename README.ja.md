@@ -2,49 +2,45 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [한국어](README.ko.md)
 
-> `main` は C のマッチングコアを使い、設定 API は旧版と互換性がありません。
-> 以前の版については [master の英語 README](https://github.com/dirichy/flash-any.nvim/blob/master/README.old.md) を参照してください。
+> `main` の設定方法は旧版と互換性がありません。
+> 旧版については [master の README](https://github.com/dirichy/flash-any.nvim/blob/master/README.old.md) を参照してください。
 
-ラテン文字の変種、中国語の拼音、日本語のローマ字、韓国語のキー配列、アイコン名などで検索してジャンプします。
-[flash.nvim](https://github.com/folke/flash.nvim) を使い、実行時のマッチングはすべて C で処理します。
+使い慣れた綴りや名前で、中国語・日本語・韓国語・数学記号・アイコン・Emoji にジャンプします。
+[flash.nvim](https://github.com/folke/flash.nvim) を使い、一度の検索で複数の入力方式を組み合わせられます。
 
-![s・共通先頭コードの f 連続移動・dr 削除・画面外の混在検索](https://github.com/dirichy/flash-any.nvim/releases/download/demos/demo.gif)
+![多言語・数学記号・Emoji の混在検索](https://github.com/dirichy/flash-any.nvim/releases/download/demos/demo.gif)
 
-[高画質 MP4](https://github.com/dirichy/flash-any.nvim/releases/download/demos/demo.mp4) · [検証結果](https://github.com/dirichy/flash-any.nvim/releases/download/demos/verification.json)
-
-デモは中国語・韓国語・アイコンへの `s` ジャンプから始まり、`fz` と `f` の連続移動、
-`dr` のリモート削除、画面外までの混在検索と続きます。入力を続けると似た候補を順に飛ばします。
+[高画質 MP4](https://github.com/dirichy/flash-any.nvim/releases/download/demos/demo.mp4)
 
 ## インストールと設定
 
-Neovim **0.11+**、flash.nvim、C コンパイラ（GCC または Clang）が必要です。
-Windows は Neovim と同じアーキテクチャのネイティブ MinGW-w64 GCC を使います。
-PATH 上の `gcc`、または環境変数 `CC` でコンパイラを指定します。Lua/C ヘッダーは同梱し、
-Windows は Neovim 本体の隣の `lua51.dll` にリンクします。make やビルドフックは不要です。
+Neovim **0.11+**、[flash.nvim](https://github.com/folke/flash.nvim)、C コンパイラ（GCC または Clang）が必要です。
+Windows では Neovim と同じアーキテクチャの MinGW-w64 GCC を使い、`gcc` を PATH に追加してください。
+初回は自動でビルドします。選んだ source は完了後に使えます。更新後は Neovim を再起動してください。
 
-setup は C モジュールが未ビルド、古い、またはロードできない場合に、コンパイラを直接
-バックグラウンドで実行します。別の Neovim は起動しません。初回ビルド中は Flash 本来の
-検索を使います。更新後は Neovim を再起動してください。Windows で DLL を置き換えられない
-場合は、プラグインを使用中のほかの Neovim を終了して再試行してください。
+### Source 一覧
 
-コアには Unicode の文字そのものによる検索と、任意で有効にできる `latin` source が含まれます。
-`sources = {}` は文字そのものの検索のみ、`sources = { "latin" }` はラテン文字の変種も検索します。
-ほかの source は別のプラグインとしてインストールします。
+source は文字を検索するための入力方式を提供します。`latin` は内蔵、その他は必要に応じてインストールします。
+インストール方法と専用オプションは各リポジトリを参照してください。
 
-- [dirichy/flash-any-japanese.nvim](https://github.com/dirichy/flash-any-japanese.nvim) — かな・漢字・辞書収録語のローマ字検索
-- [dirichy/flash-any-pinyin.nvim](https://github.com/dirichy/flash-any-pinyin.nvim) — 中国語の拼音と双拼
-- [dirichy/flash-any-korean.nvim](https://github.com/dirichy/flash-any-korean.nvim) — 韓国語の 두벌식 キー配列
-- [dirichy/flash-any-nerdfont.nvim](https://github.com/dirichy/flash-any-nerdfont.nvim) — Nerd Font のアイコン名
-- [dirichy/flash-any-tiger.nvim](https://github.com/dirichy/flash-any-tiger.nvim) — 中国語の虎碼
+| 分類 | Source |
+| --- | --- |
+| ラテン文字 | `latin`（内蔵） |
+| 中国語 | [拼音 / 双拼](https://github.com/dirichy/flash-any-pinyin.nvim) · [虎碼](https://github.com/dirichy/flash-any-tiger.nvim) · [五筆 86](https://github.com/dirichy/flash-any-wubi86.nvim) |
+| 日本語 | [ローマ字](https://github.com/dirichy/flash-any-japanese.nvim) |
+| 韓国語 | [두벌식 キー配列](https://github.com/dirichy/flash-any-korean.nvim) |
+| 記号とアイコン | [LaTeX](https://github.com/dirichy/flash-any-latex.nvim) · [Emoji](https://github.com/dirichy/flash-any-emoji.nvim) · [Nerd Font](https://github.com/dirichy/flash-any-nerdfont.nvim) |
 
-デモの source と f/F/t/T を有効にする lazy.nvim 設定です。
+### lazy.nvim の設定
+
+デモの全 source と、ジャンプ・リモート操作・検索キーを有効にする設定です。
 
 ```lua
 {
   "dirichy/flash-any.nvim",
   branch = "main",
   version = false,
-  build = "lua/flash-any/compiler.lua",
+  -- キー入力時にロードするなら lazy = true。初回は構築を待つ場合があります
   lazy = false,
   dependencies = {
     "folke/flash.nvim",
@@ -52,11 +48,15 @@ setup は C モジュールが未ビルド、古い、またはロードでき�
     "dirichy/flash-any-japanese.nvim",
     "dirichy/flash-any-korean.nvim",
     "dirichy/flash-any-nerdfont.nvim",
+    "dirichy/flash-any-latex.nvim",
+    "dirichy/flash-any-emoji.nvim",
   },
-  opts = { sources = { "latin", "pinyin", "japanese", "korean", "nerdfont" }, char = true },
+  -- source と依存プラグインを必要に応じて選択。上の Source 一覧を参照
+  opts = { sources = { "latin", "pinyin", "japanese", "korean", "nerdfont", "latex", "emoji" }, char = true },
   keys = {
     { "s", mode = { "n", "x", "o" }, function() require("flash-any").jump() end },
     { "r", mode = "o", function() require("flash-any").remote() end },
+    -- 任意の検索キー。標準検索との関係は下の「検索モード」を参照
     { "<leader>/", function() require("flash-any").search() end, desc = "Flash Any search" },
     { "n", mode = { "n", "x", "o" }, expr = true, function()
       return vim.fn.getreg("/") ~= "" and "n" or "<Cmd>lua require('flash-any').search_repeat('n')<CR>"
@@ -70,169 +70,212 @@ setup は C モジュールが未ビルド、古い、またはロードでき�
     { "gN", mode = { "n", "x", "o" }, expr = true, function()
       return vim.fn.getreg("/") ~= "" and "gN" or "<Cmd>lua require('flash-any').search_repeat('gN')<CR>"
     end },
+    -- lazy = true の場合、f/F/t/T でもロードする
+    { "f", mode = { "n", "x", "o" } },
+    { "F", mode = { "n", "x", "o" } },
+    { "t", mode = { "n", "x", "o" } },
+    { "T", mode = { "n", "x", "o" } },
   },
 }
 ```
 
-不要な source は依存プラグインと sources の両方から外してください。
-日本語だけなら latin と japanese を残せます。内蔵 latin に追加プラグインは不要です。
-`build` はインストール・更新時に現在の Neovim で C モジュールを構築します。
-省略した場合も setup が必要に応じて自動構築します。
+`<leader>/` と `n/N/gn/gN` は[検索モード](#検索モード)用です。不要なら削除できます。
+検索を確定すると既定で Neovim の検索レジスタを空にします。詳細は[検索の繰り返しと標準キー](#検索の繰り返しと標準キー)を参照してください。
 
-アイコンの表示には端末で Nerd Font を使ってください。
+ほかの source は [Source 一覧](#source-一覧)から選べます。不要な依存プラグインと `sources` の項目は両方削除してください。
+別の source を使う場合は、対応するプラグインと source 名を追加します。
+例えば虎碼は `dirichy/flash-any-tiger.nvim` と `"tiger"` です。アイコンの表示には端末で Nerd Font を使ってください。
 
-ほかのプラグインマネージャーでもビルドフックは不要です。依存をロードしてから設定します。
+ほかのプラグインマネージャーでは Flash と選んだ source をロードしてから setup とキー設定を行います。
+次は文字そのものだけを検索する最小設定です。`sources = { "latin" }` にするとラテン文字の変種も検索できます。
 
 ```lua
 require("flash-any").setup({ sources = {} })
 vim.keymap.set({ "n", "x", "o" }, "s", function() require("flash-any").jump() end)
 ```
 
-setup は辞書バイナリがなければ生成し、以降はキャッシュを再利用します。
-setup は Neovim セッションごとに一度だけ成功でき、二度目はエラーになります。
-同期初期化の失敗は修正して再試行できます。辞書更新や非同期ビルドの再試行には rebuild() を使います。
-Flash の labels、search、jump などのオプションも setup に渡せます。
-`jump(opts)`、`remote(opts)`、`search(opts)` は単発の Flash オプションを setup にマージし、
-設定済みの辞書を使います。sources、binary、char は setup でのみ指定できます。
+`setup()` は起動ごとに一度だけ呼びます。設定変更後は Neovim を再起動してください。
+Flash の `labels`、`search`、`jump` などは setup に渡せるほか、呼び出しごとに上書きできます。
 
-`matcher` と `labeler` は flash-any が管理し、setup や個別の呼び出しでは上書きできません。
-ジャンプラベルは `labels` で設定してください。
+```lua
+require("flash-any").jump({ jump = { pos = "end" } })
+```
 
-README に記載された、または既定の設定に含まれる API とオプションは安定した公開インターフェースです。
-それ以外は内部用であり、互換性を保証せず変更する場合があります。
+`sources`、`binary`、`char` は setup でのみ設定します。ジャンプラベルの変更には `labels` を使います。
+`matcher` と `labeler` はプラグインが管理するため、上書きできません。
 
 ## 使い方
 
-`s` を押して検索文字列を入力し、表示されたラベルを選びます。
-同じ設定で以下のすべてを検索でき、最後の例も一度の検索で続けて入力します。
+`s` を押して検索文字列を入力し、目的の場所のラベルを押してジャンプします。上の設定では次のように検索できます。
 
-| 例 | バッファの文字 | 入力 |
+| 例 | バッファ内の文字 | 入力 |
 | --- | --- | --- |
-| ラテン文字のアクセント | café | `cafe` |
+| ラテン文字の変種 | café | `cafe` |
 | 中国語の拼音 | 中文 | `zhongwen` |
 | 日本語のローマ字 | 食べる | `taberu` |
-| 韓国語のキー配列 | 한글 | `gksrmf` |
+| 韓国語のキー入力 | 한글 | `gksrmf` |
 | Nerd Font アイコン |  | `vim` |
-| 混在検索 | café 中文 한글 食べる  | `cafe zw gksrmf taberu vim` |
+| LaTeX 数学記号 | ∞ | `infty` |
+| Emoji | 🚀 | `rocket` |
+| 混在入力 | café 中文 한글 食べる  ∞ 🚀 | `cafe zw gksrmf taberu vim infty rocket` |
 
-混在検索の zw は中国語の各文字の頭文字です。スペースは ASCII のまま入力します。
-拼音の完全な綴りと頭文字も組み合わせられます。頭文字は最初の一文字なので、
-「输」は sh ではなく s です。双拼や各種辞書の設定は、それぞれの source の README を参照してください。
-目的の位置にラベルがまだない場合は、入力を続けてください。
+`zw` は拼音の頭文字です。空白はそのまま入力します。完全な拼音と頭文字を混在させることもできます。
+頭文字は最初の一文字だけなので「输」は `s` で、`sh` ではありません。双拼などの設定は各 source の文書を参照してください。
+ラベルが出ない場合や候補が重なる場合は、入力を続けて絞り込めます。
 
-後置ラベルの範囲を明確にするため、各行では重ならない検索結果を表示します。
-終了位置が早い結果を優先し、同じ終了位置なら短い範囲を選びます。
-表示されない候補も、入力を続けると引き続き検索対象になります。
+`dr` を押して対象を検索し、ラベルを選んでから `iW` を入力すると、離れた単語を削除して元の位置に戻ります。
+`yr` ならコピーします。`iW` は空白で区切られた単語全体を選ぶので、漢字とかなが混在する日本語にも適しています。
 
-日本語 source は `sushi/susi → 寿司`、`gakkou → 学校`、`nihon/nippon → 日本`、
-`taberu → 食べる` などを検索できます。かなの各綴りは音節ごとに組み合わせられます。
-詳しい範囲と設定は [日本語 source](https://github.com/dirichy/flash-any-japanese.nvim) にあります。
+ASCII の文字そのものと内蔵 latin は Neovim の `ignorecase`、`smartcase` に従います。`f/F/t/T` も同様です。
+`ignorecase` は大文字小文字を無視し、`smartcase` を併用すると大文字を含む検索で区別します。変更は次の検索から有効です。
 
-オペレーター待機モードで `dr` を押し、検索してラベルを選んでから `iW` と入力すると、
-離れた単語を削除して元の位置に戻ります。コピーには `yr` を使います。
-`iW` は空白で区切られた語全体を選び、漢字とかなが混在する日本語にも使えます。
+`sources = { "latin" }` では `e` で `é`・`é`、`o` で `ø`、`ae` で `æ`、`ss` で `ß` を検索できます。
+大文字は大文字のコード（`É` → `E`、`Æ` → `AE`）を持ち、同じ大小文字設定に従います。
+結合アクセントも文字と一緒に一致します。収録範囲と出典は [Latin の説明](docs/latin.md)を参照してください。
 
-ASCII の文字そのものによる検索と latin は、f/F/t/T でも Neovim の ignorecase と
-smartcase に従います。ignorecase は大文字小文字を無視し、smartcase も有効なら
-大文字を含む検索では区別します。設定変更は次の検索から反映されます。
-
-latin では `e → é / é`、`o → ø`、`ae → æ`、`ss → ß` などを検索できます。
-大文字の元のコード（É → E、Æ → AE）は保持し、上記の大小文字設定を適用します。
-結合文字を含む文字全体を消費します。[ラテン文字の範囲と出典](docs/latin.md)も参照してください。
-
-韓国語はローマ字ではなくキー配列で検索します。`gksrmf → 한글`、`rk → 가`、`Rk → 까`。
-英語入力のまま使え、`ignorecase` / `smartcase` に関係なく区別します。
-詳しくは[韓国語 source](https://github.com/dirichy/flash-any-korean.nvim)を参照してください。
+韓国語はローマ字ではなくキー配列で検索します（`gksrmf → 한글`）。検索中は英字入力を使ってください。
+`rk → 가` と `Rk → 까` は `ignorecase` / `smartcase` にかかわらず区別します。
+[韓国語 source](https://github.com/dirichy/flash-any-korean.nvim)を参照してください。
 
 ### 検索モード
 
-`search()` は同じ sources を使い、現在のバッファで次の一致へ移動します。
-画面外も対象とし、既定では `'wrapscan'` に従って折り返します。入力中に位置をプレビューし、Enter で確定、
-Esc で元の位置へ戻り、Backspace で入力を削除します。ラベルや単一結果の自動確定はありません。
-プレビューとハイライトは非同期で分割処理し、入力変更で古い処理を中止します。
-Enter は未完了の検索を同期的に完了します。約 2 ms ごとに処理を譲りますが、
-非常に長い一行の照合中は中断できず、入力が一時的に止まる場合があります。
+`search()` は同じ source を使い、画面外を含む現在のバッファで次の候補を探します。折り返しは `wrapscan` に従います。
+入力中に結果をプレビューし、Enter で確定、Esc で元の位置に戻り、Backspace で入力を削除します。
+ラベルは表示せず、一件に絞られても自動では終了しません。非常に長い行では一時的に遅くなることがあります。
 
-プラグインは `search()` API のみを提供し、標準のキーマッピングは登録しません。
-上記の lazy.nvim 設定例は `<leader>/` を検索に割り当てています。必要に応じて変更・削除してください。
-ほかのプラグインマネージャーでは setup 後に設定できます。
+既定の検索キーはありません。上の lazy.nvim 設定では `<leader>/` を使っています。必要に応じて変更・削除してください。
+ほかのプラグインマネージャーでは setup 後に次のマッピングを追加できます。
 
 ```lua
 vim.keymap.set("n", "<leader>/", function() require("flash-any").search() end, { desc = "Flash Any search" })
 ```
 
-拼音設定なら `zhongwen` で「中文」を検索できます。ASCII 記号は文字どおりに扱い、
-正規表現は解釈しません。`search(opts)` は Flash オプションと `clear_search_register` を受け付け、setup の辞書を使います。
-方向と折り返しは `search.forward`、`search.wrap` で変更できます。
-非空の検索を Enter で確定すると、結果がなくても検索を記憶し、既定で `@/` を空にします。
-setup または `search({ clear_search_register = false })` で無効にできます。
-Esc と空入力の Enter は以前の検索を保持します。既定の折り返しは `'wrapscan'` に従います。
-`search_repeat("n")` / `"N"` / `"gn"` / `"gN"` と任意のマッピングで検索を繰り返せます。
-API は `@/` が非空なら標準検索、空なら Flash Any を使います。マッピングは自動登録しません。
-古い標準検索は破棄され、標準の検索履歴・継続ハイライト・置換には接続しません。
-マッピングと方向固定の例、詳細な制限は [English README](README.md#repeating-searches-with-native-keys) を参照してください。
+例えば拼音を有効にすると `zhongwen` で「中文」を探せます。ASCII 記号は文字どおりに扱い、正規表現にはなりません。
+一度だけ逆方向に検索したり折り返しを無効にしたりする場合は、`search()` にオプションを渡します。
+
+```lua
+require("flash-any").search({ search = { forward = false, wrap = false } })
+```
+
+#### 検索の繰り返しと標準キー
+
+上の lazy.nvim 設定には繰り返し用のキーも含まれます。ほかのプラグインマネージャーでは setup 後に次を追加してください。
+`gn/gN` は次・前の候補を選択します。ジャンプだけならこの二つは省略できます。
+
+```lua
+for _, key in ipairs({ "n", "N", "gn", "gN" }) do
+  vim.keymap.set({ "n", "x", "o" }, key, function()
+    if vim.fn.getreg("/") ~= "" then
+      return key
+    end
+    return ("<Cmd>lua require('flash-any').search_repeat(%q)<CR>"):format(key)
+  end, { expr = true })
+end
+```
+
+Enter で確定した後、`n` は前回の方向、`N` は逆方向に検索します。Esc で取り消すと前の検索が残ります。
+`2n`、`dn`、`dgn`、`cgn` の後に `.` で編集を繰り返すなど、カウントやオペレーターも使えます。
+検索はバッファをまたいで保持され、現在のカーソル位置から繰り返します。
+
+`/`、`?`、`*`、`#` などの標準検索後は、`n/N/gn/gN` が標準検索に戻ります。
+flash-any の検索後は flash-any の検索を繰り返します。既存のマッピングには同じ方法で組み込めます。
+
+<details>
+<summary>Neovim の標準検索パターンを保持する</summary>
+
+既定では検索確定時に標準検索レジスタ `@/` を空にし、上のマッピングが新しい flash-any の検索を使うようにします。
+標準検索パターンを保持するには `clear_search_register = false` を指定します。
+
+```lua
+require("flash-any").setup({ sources = { "latin" }, clear_search_register = false })
+require("flash-any").search({ clear_search_register = true }) -- この呼び出しだけ空にする
+-- または setup は既定のまま、今回だけ標準パターンを保持:
+require("flash-any").search({ clear_search_register = false })
+```
+
+空にしない場合、`@/` が空でなければ上のマッピングは標準検索を優先します。
+独立した検索キーを使う場合や、独自に検索を振り分ける設定に適しています。
+
+flash-any の検索は標準検索履歴には入りません。`@/` を空にすると標準検索のハイライトも消えます。
+`/<Enter>`、`:s//…/`、検索件数や `Ctrl-R /` は flash-any の検索を再利用できません。
+
+</details>
+
+<details>
+<summary>常に n で前方、N で後方を検索する</summary>
+
+前回が `/` でも `?` でも `n` で前方、`N` で後方に進むには、対応する二つのマッピングを次で置き換えます。
+`opts.forward` は保存した検索方向を変えずに、絶対的な方向を指定します。
+
+```lua
+for _, key in ipairs({ "n", "N" }) do
+  local forward = key == "n"
+  vim.keymap.set({ "n", "x", "o" }, key, function()
+    if vim.fn.getreg("/") ~= "" then
+      return (vim.v.searchforward == 1) == forward and "n" or "N"
+    end
+    return ("<Cmd>lua require('flash-any').search_repeat(%q, { forward = %s })<CR>")
+      :format(key, tostring(forward))
+  end, { expr = true })
+end
+```
+
+</details>
 
 ### f/F/t/T の文字移動
 
-flash-any の setup に `char = true` を指定すると、`f/F/t/T` を自動で接続します。
+flash-any の setup に `char = true` を指定すると、`f/F/t/T` を有効にできます。
 
 ```lua
 require("flash-any").setup({ sources = { "latin", "pinyin" }, char = true })
 ```
 
-`char` は boolean、既定値は `false` で、setup でのみ設定できます。
-文字移動は setup の sources を使います。
-`fz` は z で始まるコードと文字 z を検索します。キー、ラベル、回数、`;`/`,`、
-オペレーターは Flash が管理します。既存の multi_line、jump_labels、キー設定を保持し、
-Flash の `modes.char.enabled = false` も尊重します。Flash を先に設定してください。
-後から Flash の setup を実行すると matcher が置き換わる場合があります。
-手動接続用の char コールバックも利用できます。
-lazy.nvim では `lazy = false` を設定し、最初の s より前に f を使えるようにしてください。
-
+`fz` は有効な source に応じて「中」（zhong）、ζ（zeta）、🦓（zebra）、文字 z にジャンプできます。
+カウント、`;`/`,` の繰り返し、オペレーターは Flash と同じ使い方です。
+Flash の設定がある場合は先に Flash、その後に flash-any を設定します。`multi_line`、`jump_labels`、独自キーは引き続き使えます。
+`modes.char.enabled = false` は文字移動を無効にします。
+手動で接続する場合は `require("flash-any").char` を使えます。[開発説明](docs/development.md)を参照してください。
+lazy.nvim では `lazy = false` で起動時にロードできます。キー入力でロードする場合は、上の例と同様に
+`keys` に通常・ビジュアル・オペレーター待機モードの `f/F/t/T` を登録します。
 
 ## 辞書の設定
 
-外部 source を setup より前にロードし、sources で選びます。
+setup の `sources` に source 名を追加します。専用オプションを指定する場合は `name` を持つテーブルを使います。
+例えば小鶴双拼と、Emoji 名の前方一致を有効にするには次のように設定します。
 
 ```lua
 require("flash-any").setup({
   sources = {
     "latin",
-    "pinyin",
-    "japanese",
-    "korean",
-    "nerdfont",
-    -- { name = "pinyin", scheme = "flypy", fuzzy = true },
-    -- { name = "tiger" },
+    { name = "pinyin", scheme = "flypy", fuzzy = true },
+    { name = "emoji", matcher = "prefix" },
   },
 })
 ```
 
-| source | 内容と既定の動作 |
-| --- | --- |
-| latin | ラテン文字の変種、letter |
-| pinyin | 完全な拼音と頭文字。scheme 指定時は既定で完全コード |
-| japanese | かな・漢字・辞書収録語のローマ字グループ、full_code |
-| korean | 現代ハングルの 두벌식 キー配列、大文字小文字を区別する full_code |
-| nerdfont | Nerd Font のアイコン名、prefix |
-| tiger | 重みに応じた任意の選択キー。既定で第一候補はスペース、第二候補はセミコロン |
+外部 source は setup より前にロードしてください。双拼・曖昧音などの専用オプションは各 source の文書を参照してください。
 
-`binary = "/path/flash-any.bin"` で固定出力先を指定できます。ファイルがなければ sources
-から構築し、binary だけを指定した場合は既存ファイルを読みます。構築失敗時も旧出力を保持し、
-既存の検索は自分のスナップショットを使います。辞書がなければ setup がバックグラウンドで構築し、待機中も既存の辞書または文字そのものの検索を使えます。
-現在の v14 形式では古い明示的 binary の再生成が必要です。自動キャッシュは再構築されます。
-更新後は Neovim を再起動してください。C モジュールは必要に応じて自動ビルドします。
-明示的な出力には `require("flash-any.build").binary()` も使えます。
+`matcher` は `full_code`（完全コード）、`initial`（完全コードまたは頭文字）、`prefix`（コードの前方一致）、
+`letter`（大小文字設定に従う完全コード）を選べます。通常は source の既定値を使います。
+`fallback = true` は、それ以前の source に収録されていない文字にだけコードを追加します。
 
-matcher は full_code、initial、prefix、letter の四種類です。通常の source はすべて
-マッチングに参加し、fallback = true は先行 source に認識されていない文字へのみコードを提供します。
-空のコード配列も認識済みとして扱います。共有グループの各音節にも matcher を独立して適用できます。
-[グループと converter](docs/sources.md#内部编码组--internal-spelling-groups)を参照してください。
+### 辞書の更新
+
+source のインストール・更新後は Neovim を再起動してください。辞書を手動編集した場合は、次で再構築できます。
+
+```lua
+require("flash-any").rebuild()
+```
+
+再構築中も既存の辞書を使えます。初回構築が終わるまでは文字そのものだけが検索対象です。
+構築に失敗したら `:checkhealth flash-any` を実行し、設定や依存関係を修正してから `rebuild()` を呼んでください。
+
+構築済み辞書を使う場合は setup に `binary = "/path/flash-any.bin"` を指定できます。
+出力方法とバージョン要件は[辞書リファレンス](docs/sources.md)を参照してください。
 
 ### 独自の辞書
 
-少数の記号には data、大きい辞書には file を使います。明示的 data が合計 200 項目を
-超えるとプロセスごとに一度だけ通知します。これは性能の案内で、使用数の制限ではありません。
+少量の独自文字や記号は `data`、大きな辞書は `file` を使います。
 
 ```lua
 sources = {
@@ -240,49 +283,36 @@ sources = {
   {
     file = "/path/table.dict.yaml",
     matcher = "full_code",
+    -- 必要ならコードを変換
     -- converter = "/path/converter.lua",
   },
 }
 ```
 
-Rime、TSV、CSV、空白区切り、Fcitx、IBus の辞書を直接読み込めます。
-TSV は一行に一つの文字列とコードを書き、複数コードは行を繰り返します。コンマはそのままの文字です。
-converter は `function(codes, text)` を返す Lua ファイルです。構築時に各文字列につき一度、
-全コードの配列と元の文字列を渡します。コード配列を返し、nil または空配列なら条目を除外します。
-引数が codes だけの既存関数も使えます。
-data はコード文字列または配列を受け取り、空でない ASCII コード、または有効なグループ参照・
-参照列を使います。グループ名は Unicode、実際の綴りは ASCII です。NUL は使用できません。
+`data` のキーは単一文字・完全な Emoji・語句、値はコード文字列またはその配列です。
+通常のコードは NUL を含まない空でない ASCII 文字列です。
 
-文字キーには Unicode 17 の字素や単語を使えます。`á`、`👩‍💻`、中国 などが対象で、
-重なった長さの異なる単語も同じ開始位置から検索します。範囲は字素境界に一致し、行をまたがず、
-Unicode 正規化はしません。位置は Neovim のバイト列に従い、複合字素の最後まで強調表示します。
+`file` は Rime、TSV、CSV、空白区切り、Fcitx、IBus の辞書を読み込めます。TSV は一行に文字とコードを Tab で区切って記入します。
+同じ文字に複数コードがある場合は行を分けます。変換が必要なら `converter` を指定します。[辞書リファレンス](docs/sources.md)を参照してください。
 
-初めての拡張には [source 開発手順（英語）](docs/writing-sources.md)、詳細には
-[構築 API](docs/sources.md)と[録画テンプレート](demos/README.md)があります。
+独立 source の作成は[ステップ別ガイド](docs/writing-sources.md)から始められます。
+[録画の説明](demos/README.md)には録画方法と README テンプレートがあります。
 
-### 既存辞書の変換
+## 任意の文字を検索
 
-```vim
-:FlashAnyBuildTable source.dict common.lua [full.tsv|-] [common-from.lua|-] [format] [encoding]
-:checkhealth flash-any
-```
+珍しい漢字から数学記号・Emoji まで、それぞれのコードで検索でき、百万件規模の辞書にも対応します。
+ほかの文字や入力方式が必要なら、[独自の source プラグインを作成](docs/writing-sources.md)できます。
 
-入力と Lua 出力パスのみが必須です。format は auto/rime/tsv/tab/csv/space/fcitx/ibus、
-encoding は既定で utf-8 です。重複をまとめ、単語のキーを保持したまま直接コンパイルできます。
-コードには Tab、改行、NUL を含められません。直接の Lua テーブルはほかの非 NUL ASCII も使えます。
-文字列や検索に NUL が含まれる場合の動作は未定義です。
+![任意の文字を検索](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.gif)
+
+[全 source のデモを見る（MP4）](https://github.com/dirichy/flash-any.nvim/releases/download/demos/mixed-any.mp4)
 
 ## 開発と計測
 
-[実装と検証](docs/development.md) · [ベンチマーク](docs/benchmarks.md)。
-C ビルドは `lua/flash-any/compiler.lua` に統一しています。
-`:lua require("flash-any.compiler").build()` で強制ビルドし、完了を待ちます。
-コマンドラインでは `nvim --clean -l lua/flash-any/compiler.lua` を実行します。
-`CC` はコンパイラ実行ファイル、`CPPFLAGS`、`CFLAGS`、`LDFLAGS` は空白区切りの引数です。
-shell の引用・展開は行いません。Unicode ヘッダーは同梱し、clangd は compile_flags.txt を使います。
+[実装とビルド](docs/development.md) · [辞書リファレンス](docs/sources.md) ·
+[性能比較](docs/comparisons.md) · [デモ録画](demos/README.md)。
 
 ## ライセンス
 
-コードは [MIT](LICENSE) です。Unicode データは上流のライセンスに従います。
-[THIRD_PARTY.md](THIRD_PARTY.md)を参照してください。外部 source は辞書の出典とライセンスを
-個別に提供します。[デモの録画方法](demos/README.md)。
+コードは [MIT](LICENSE) です。Unicode データは元のライセンスに従います。[THIRD_PARTY.md](THIRD_PARTY.md)を参照してください。
+各 source は辞書の出典とライセンスを同梱します。

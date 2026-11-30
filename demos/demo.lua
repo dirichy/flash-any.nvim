@@ -2,7 +2,7 @@
 -- Edit the text, query and pauses here; labels and targets are verified automatically.
 return {
 	title = "s / f / dr / search: all sources",
-	sources = { "latin", "pinyin", "japanese", "korean", "nerdfont" },
+	sources = { "latin", "pinyin", "japanese", "korean", "nerdfont", "latex", "emoji" },
 	examples = {
 		{
 			title = "Chinese pinyin",
@@ -26,7 +26,7 @@ return {
 			title = "f: shared code across sources",
 			mode = "char",
 			text = "źebra",
-			alternatives = "中途  字里  ずっと  코드   file  z",
+			alternatives = "中途  字里  ずっと  코드   file  ζ  🦓  z",
 			pattern = "z",
 		},
 		{
@@ -45,10 +45,20 @@ return {
 				"café 中文 notes",
 				"café 中文 한글 notes",
 				"café 中文 한글 食べる notes",
+				"café 中文 한글 食べる  notes",
+				"café 中文 한글 食べる  ∞ notes",
 			},
-			text = "café 中文 한글 食べる ",
-			pattern = "cafe zw gksrmf taberu vim",
-			checkpoints = { "cafe", "cafe zw", "cafe zw gksrmf", "cafe zw gksrmf taberu", "cafe zw gksrmf taberu vim" },
+			text = "café 中文 한글 食べる  ∞ 🚀",
+			pattern = "cafe zw gksrmf taberu vim infty rocket",
+			checkpoints = {
+				"cafe",
+				"cafe zw",
+				"cafe zw gksrmf",
+				"cafe zw gksrmf taberu",
+				"cafe zw gksrmf taberu vim",
+				"cafe zw gksrmf taberu vim infty",
+				"cafe zw gksrmf taberu vim infty rocket",
+			},
 		},
 	},
 }
