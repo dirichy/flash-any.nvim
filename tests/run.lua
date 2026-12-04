@@ -12,6 +12,7 @@ local tests = {
 	"compiler",
 	"autobuild",
 	"build_async",
+	"build_packpath",
 	"rebuild",
 	"init",
 	"setup",

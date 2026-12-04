@@ -201,14 +201,19 @@ function M.binary(opts)
 	return #sources, #keys
 end
 
----Run a builder in an isolated headless Nvim, preserving runtimepath and local cwd.
+---Run a builder in an isolated headless Nvim, preserving runtimepath, packpath and local cwd.
 ---@param kind "binary"|"table"
 ---@param opts table
 ---@param done fun(err: string?, result: integer[]?)
 function M.async(kind, opts, done)
 	local request = vim.fn.tempname()
 	local worker = assert(vim.api.nvim_get_runtime_file("lua/flash-any/build_worker.lua", false)[1])
-	local request_bytes = vim.mpack.encode({ kind = kind, opts = opts, runtimepath = vim.o.runtimepath })
+	local request_bytes = vim.mpack.encode({
+		kind = kind,
+		opts = opts,
+		runtimepath = vim.o.runtimepath,
+		packpath = vim.o.packpath,
+	})
 	local handle = assert(io.open(request, "wb"))
 	handle:write(request_bytes)
 	handle:close()
