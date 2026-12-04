@@ -4,6 +4,7 @@ local input = assert(io.open(path, "rb"))
 local request = vim.mpack.decode(input:read("*a"))
 input:close()
 vim.o.runtimepath = request.runtimepath
+vim.o.packpath = request.packpath
 assert(request.kind == "binary" or request.kind == "table", "unknown builder")
 local result = { require("flash-any.build")[request.kind](request.opts) }
 local output = assert(io.open(path, "wb"))
