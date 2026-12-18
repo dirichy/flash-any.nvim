@@ -56,6 +56,8 @@ source 决定可以用哪些编码搜索文字。`latin` 已内置，其他 sour
   keys = {
     { "s", mode = { "n", "x", "o" }, function() require("flash-any").jump() end },
     { "r", mode = "o", function() require("flash-any").remote() end },
+    { "r", mode = "x", function() require("flash-any").move() end },
+    { "R", mode = "x", function() require("flash-any").move({ after = true }) end },
     -- 以下为可选搜索按键，与原生搜索的配合方式见下文“搜索模式”
     { "<leader>/", function() require("flash-any").search() end, desc = "Flash Any search" },
     { "n", mode = { "n", "x", "o" }, expr = true, function()
@@ -104,6 +106,17 @@ require("flash-any").jump({ jump = { pos = "end" } })
 
 `sources`、`binary` 和 `char` 只在 setup 中配置。自定义标签使用 `labels`；
 `matcher` 和 `labeler` 由插件管理，不能覆盖。
+
+### 搬动选中文字
+
+Visual 模式 `r` 用 Flash 搜索落点，把选中文字搬到匹配内容之前；`R` 放到匹配内容之后。
+整行选区分别放到目标行上方、下方；字符和矩形选区保留原来的类型。
+完成后回到 Normal 模式，同一 buffer 的删除和插入可按一次 `u` 撤销。
+支持跨窗口、跨 buffer，跨 buffer 需分别撤销。
+取消或落点位于原选区内时保留选区和原文，不覆盖寄存器。
+
+接口为 `require("flash-any").move(opts)`，`opts.after` 默认为 `false`，其余参数为单次 Flash 选项。
+搜索使用 setup 中配置的 source；移动所需的 `action` 和 `jump.autojump` 由接口控制。
 
 ## 用法
 

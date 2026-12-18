@@ -56,6 +56,8 @@ source は文字を検索するための入力方式を提供します。`latin`
   keys = {
     { "s", mode = { "n", "x", "o" }, function() require("flash-any").jump() end },
     { "r", mode = "o", function() require("flash-any").remote() end },
+    { "r", mode = "x", function() require("flash-any").move() end },
+    { "R", mode = "x", function() require("flash-any").move({ after = true }) end },
     -- 任意の検索キー。標準検索との関係は下の「検索モード」を参照
     { "<leader>/", function() require("flash-any").search() end, desc = "Flash Any search" },
     { "n", mode = { "n", "x", "o" }, expr = true, function()
@@ -103,6 +105,17 @@ require("flash-any").jump({ jump = { pos = "end" } })
 
 `sources`、`binary`、`char` は setup でのみ設定します。ジャンプラベルの変更には `labels` を使います。
 `matcher` と `labeler` はプラグインが管理するため、上書きできません。
+
+### 選択したテキストの移動
+
+ビジュアルモードで `r` を押すと、Flash で移動先を検索し、選択したテキストをマッチの直前に移動できます。`R` ではマッチの直後に移動します。
+行単位の選択はそれぞれ対象行の上または下に移動します。文字単位と矩形の選択は元の種類を保ちます。
+移動後はノーマルモードに戻ります。同じバッファ内なら、`u` を 1 回押すと削除と挿入の両方を取り消せます。
+ウィンドウやバッファをまたいで移動できます。バッファをまたいだ場合は、各バッファで個別に取り消します。
+キャンセルした場合や元の選択範囲内を移動先に選んだ場合は、選択範囲とテキストが保持され、レジスタも上書きされません。
+
+移動には `require("flash-any").move(opts)` を使います。`opts.after` の既定値は `false` で、残りのオプションは今回の Flash 検索にのみ適用されます。
+検索には setup で設定した source を使います。移動に必要な `action` と `jump.autojump` は API が制御します。
 
 ## 使い方
 

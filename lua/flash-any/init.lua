@@ -194,6 +194,17 @@ function M.remote(opts)
 	return flash.remote(config)
 end
 
+---Move the Visual selection before a match, or after it with after = true.
+---@param opts? table Flash options plus after?: boolean (default false).
+function M.move(opts)
+	opts = opts == nil and {} or vim.deepcopy(opts)
+	assert(type(opts) == "table", "Flash options must be a table")
+	assert(opts.after == nil or type(opts.after) == "boolean", "after must be a boolean")
+	local after = opts.after == true
+	opts.after = nil
+	return require("flash-any.move").move(get_opts(opts), after)
+end
+
 ---Incrementally search the current buffer without jump labels.
 ---@param opts? table Flash options and clear_search_register, merged with setup.
 ---@return Flash.State

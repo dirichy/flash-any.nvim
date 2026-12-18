@@ -56,6 +56,8 @@ source는 문자를 검색할 입력 코드를 제공합니다. `latin`은 내�
   keys = {
     { "s", mode = { "n", "x", "o" }, function() require("flash-any").jump() end },
     { "r", mode = "o", function() require("flash-any").remote() end },
+    { "r", mode = "x", function() require("flash-any").move() end },
+    { "R", mode = "x", function() require("flash-any").move({ after = true }) end },
     -- 선택 검색 키. 기본 검색과의 관계는 아래 검색 모드 참고
     { "<leader>/", function() require("flash-any").search() end, desc = "Flash Any search" },
     { "n", mode = { "n", "x", "o" }, expr = true, function()
@@ -103,6 +105,17 @@ require("flash-any").jump({ jump = { pos = "end" } })
 
 `sources`, `binary`, `char`는 setup에서만 설정합니다. 이동 레이블은 `labels`로 바꾸세요.
 `matcher`와 `labeler`는 플러그인이 관리하므로 덮어쓸 수 없습니다.
+
+### 선택한 텍스트 옮기기
+
+비주얼 모드에서 `r`을 누르면 Flash로 대상을 검색해 선택한 텍스트를 일치 항목 바로 앞으로 옮깁니다. `R`을 누르면 바로 뒤로 옮깁니다.
+줄 단위 선택은 각각 대상 줄의 위나 아래로 옮겨집니다. 문자 단위와 블록 단위 선택은 원래 유형을 유지합니다.
+이동을 마치면 일반 모드로 돌아갑니다. 같은 버퍼에서는 `u`를 한 번 눌러 삭제와 삽입을 함께 되돌릴 수 있습니다.
+창이나 버퍼를 넘나들며 옮길 수 있습니다. 서로 다른 버퍼 간에 옮긴 경우 각 버퍼에서 따로 되돌려야 합니다.
+취소하거나 원래 선택 영역 안을 대상으로 고르면 선택 영역과 텍스트가 유지되고 레지스터도 덮어쓰지 않습니다.
+
+텍스트를 옮기는 API는 `require("flash-any").move(opts)`입니다. `opts.after`의 기본값은 `false`이며 나머지 옵션은 이번 Flash 검색에만 적용됩니다.
+검색에는 setup에서 설정한 source를 사용합니다. 이동에 필요한 `action`과 `jump.autojump`는 API가 제어합니다.
 
 ## 사용법
 

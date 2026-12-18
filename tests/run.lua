@@ -14,6 +14,7 @@ local tests = {
 	"build_async",
 	"rebuild",
 	"init",
+	"move",
 	"setup",
 	"source",
 	"source_cache",

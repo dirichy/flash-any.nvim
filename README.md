@@ -56,6 +56,8 @@ This lazy.nvim configuration enables all demo sources and sets up jumps, remote 
   keys = {
     { "s", mode = { "n", "x", "o" }, function() require("flash-any").jump() end },
     { "r", mode = "o", function() require("flash-any").remote() end },
+    { "r", mode = "x", function() require("flash-any").move() end },
+    { "R", mode = "x", function() require("flash-any").move({ after = true }) end },
     -- Optional search keys; see Search mode below for native search interaction
     { "<leader>/", function() require("flash-any").search() end, desc = "Flash Any search" },
     { "n", mode = { "n", "x", "o" }, expr = true, function()
@@ -103,6 +105,17 @@ require("flash-any").jump({ jump = { pos = "end" } })
 
 Configure `sources`, `binary` and `char` in setup only. Use `labels` to customize jump labels;
 `matcher` and `labeler` are managed by the plugin and cannot be overridden.
+
+### Move selected text
+
+In Visual mode, press `r` to find a target with Flash and move the selection before the match. Press `R` to move it after the match.
+Linewise selections go above or below the target line, respectively. Characterwise and blockwise selections retain their original type.
+After the move, Neovim returns to Normal mode. Within one buffer, a single `u` undoes both the deletion and the insertion.
+You can move text across windows and buffers. For moves across buffers, undo in each buffer separately.
+If you cancel or choose a target inside the original selection, the selection and text stay intact and registers are preserved.
+
+Call `require("flash-any").move(opts)` to move text. `opts.after` defaults to `false`, and the remaining options apply to this Flash search only.
+The search uses the sources configured in setup. The API controls `action` and `jump.autojump` for the move.
 
 ## Usage
 
